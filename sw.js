@@ -94,6 +94,7 @@ const STATIC_FILES = [
   '/js/search-client.js',
   '/js/search-worker.js',
   '/js/search-history.js',
+  '/src/services/ViewportKeyboardAdapter.js',
   '/js/ui.js',
   '/js/tracklist.js',
   '/js/offline.js',

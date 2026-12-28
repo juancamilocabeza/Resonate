@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
 
 const source = await readFile(new URL('../js/ui.js', import.meta.url), 'utf8')
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8')
+const themeCss = await readFile(new URL('../styles/theme.css', import.meta.url), 'utf8')
 const computeInsetsSource = source.match(/function computeOverlayInsets\([\s\S]*?\n}\n/)
 const applyInsetsSource = source.match(/function applyOverlayInsetVars\([\s\S]*?\n}\n/)
 const setSearchInsetsSource = source.match(/function setSearchPanelInsets\([\s\S]*?\n}\n/)
@@ -65,4 +67,44 @@ const withFooter = context.computeOverlayInsets({
 })
 assert.equal(withFooter.bottomPx, 70)
 
+assert.match(html, /viewport-fit=cover, interactive-widget=resizes-content/)
+assert.match(html, /id="search-input"[\s\S]*?role="combobox"[\s\S]*?aria-controls="search-suggestions-listbox"/)
+assert.match(html, /id="search-suggestions-listbox"[^>]*role="listbox"/)
+assert.match(themeCss, /\.search-results\.active\s*\{[^}]*background-color:\s*var\(--theme-surface\)/)
+assert.match(themeCss, /body\.search-active \.search-results-list\s*\{[^}]*overflow-y:\s*auto/)
+
+function readThemeTokens(themeName) {
+  const selector = themeName === 'night'
+    ? /:root,\s*\[data-theme="night"\][^{]*\{([^}]+)\}/
+    : new RegExp(`\\[data-theme="${themeName}"\\][^{]*\\{([^}]+)\\}`)
+  const block = themeCss.match(selector)
+  assert.ok(block, `Expected ${themeName} theme tokens`)
+  const token = name => {
+    const match = block[1].match(new RegExp(`${name}:\\s*(#[\\da-fA-F]{3,6});`))
+    assert.ok(match, `Expected ${name} in ${themeName} theme`)
+    return match[1]
+  }
+  return { surface: token('--theme-surface'), text: token('--theme-text-primary') }
+}
+
+function luminance(hexColor) {
+  const value = hexColor.slice(1)
+  const rgb = value.length === 3
+    ? value.split('').map(channel => parseInt(channel + channel, 16))
+    : value.match(/.{2}/g).map(channel => parseInt(channel, 16))
+  const channels = rgb.map(channel => {
+    const normalized = channel / 255
+    return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+}
+
+for (const themeName of ['night', 'day', 'eco']) {
+  const { surface, text } = readThemeTokens(themeName)
+  const values = [luminance(surface), luminance(text)].sort((a, b) => b - a)
+  const contrastRatio = (values[0] + 0.05) / (values[1] + 0.05)
+  assert.ok(contrastRatio >= 4.5, `${themeName} search text contrast is ${contrastRatio.toFixed(2)}:1`)
+}
+
 console.log('Search panel layout tests passed')
+console.log('Search overlay accessibility and contrast tests passed')
