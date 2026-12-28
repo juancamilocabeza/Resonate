@@ -256,10 +256,12 @@ const elements = {
   // Search
   searchInput: document.getElementById('search-input'),
   searchClear: document.getElementById('search-clear'),
+  searchBack: document.getElementById('search-back'),
+  clearSearchHistory: document.getElementById('clear-search-history'),
   searchResults: document.getElementById('search-results'),
   searchResultsHeader: document.getElementById('search-results-header'),
   searchResultsCount: document.getElementById('search-results-count'),
-  searchResultsList: document.getElementById('search-results-list'),
+  searchResultsList: document.getElementById('search-suggestions-listbox'),
   searchResultsClose: document.getElementById('search-results-close'),
 
   // Resontes panel
@@ -1075,6 +1077,81 @@ function setBodyUiState(className, enabled) {
 
 function setSearchOpenState(isOpen) {
   setBodyUiState('search-open', isOpen);
+  if (elements.searchInput) {
+    elements.searchInput.setAttribute('aria-expanded', String(Boolean(isOpen)));
+    elements.searchInput.setAttribute('aria-controls', 'search-suggestions-listbox');
+    elements.searchInput.setAttribute(
+      'aria-autocomplete',
+      (elements.searchInput.value || '').trim() ? 'list' : 'none'
+    );
+    if (!isOpen) elements.searchInput.removeAttribute('aria-activedescendant');
+  }
+}
+
+let searchOverlayHistoryEntry = false;
+let searchOverlayCloseTimer = null;
+let searchOverlayBackPending = false;
+
+function activateMobileSearchOverlay() {
+  if (!window.matchMedia('(max-width: 767px)').matches) return;
+  if (searchOverlayCloseTimer) {
+    clearTimeout(searchOverlayCloseTimer);
+    searchOverlayCloseTimer = null;
+  }
+  document.body.classList.remove('search-closing');
+  document.body.classList.add('search-active');
+
+  if (searchOverlayBackPending) return;
+  if (searchOverlayHistoryEntry) return;
+  const currentState = window.history.state;
+  const state = currentState && typeof currentState === 'object' ? currentState : {};
+  if (state.searchOverlay) {
+    searchOverlayHistoryEntry = true;
+    return;
+  }
+  window.history.pushState({ ...state, searchOverlay: true }, '');
+  searchOverlayHistoryEntry = true;
+}
+
+function deactivateMobileSearchOverlay({ restoreHistory = true } = {}) {
+  const wasActive = document.body.classList.contains('search-active');
+  document.body.classList.remove('search-active');
+  if (wasActive && window.matchMedia('(max-width: 767px)').matches) {
+    document.body.classList.add('search-closing');
+    if (searchOverlayCloseTimer) clearTimeout(searchOverlayCloseTimer);
+    searchOverlayCloseTimer = setTimeout(() => {
+      document.body.classList.remove('search-closing');
+      searchOverlayCloseTimer = null;
+    }, 200);
+  } else {
+    document.body.classList.remove('search-closing');
+  }
+  if (restoreHistory && searchOverlayHistoryEntry) {
+    searchOverlayHistoryEntry = false;
+    searchOverlayBackPending = true;
+    window.history.back();
+  }
+}
+
+if (!window._resonateSearchOverlayHistoryBound) {
+  window._resonateSearchOverlayHistoryBound = true;
+  window.addEventListener('popstate', () => {
+    if (searchOverlayBackPending) {
+      searchOverlayBackPending = false;
+      if (document.body.classList.contains('search-active')) {
+        const currentState = window.history.state;
+        const state = currentState && typeof currentState === 'object' ? currentState : {};
+        window.history.pushState({ ...state, searchOverlay: true }, '');
+        searchOverlayHistoryEntry = true;
+      }
+      return;
+    }
+    if (!searchOverlayHistoryEntry) return;
+    searchOverlayHistoryEntry = false;
+    hideSearchResults({ preserveOverlay: true });
+    deactivateMobileSearchOverlay({ restoreHistory: false });
+    try { elements.searchInput.blur(); } catch {}
+  });
 }
 
 function setKeyboardOpenState(isOpen) {
@@ -1373,8 +1450,8 @@ window.SEARCH_UI_CONFIG = window.SEARCH_UI_CONFIG || {
   // Mobile UX: close the keyboard when a search is executed.
   closeKeyboardOnSubmit: true,
   keyboardOpenThresholdPx: 80,
-  // Mobile UX: if there is search history, first tap shows it without opening the keyboard.
-  suppressKeyboardWhenHistory: true
+  // Open the keyboard on the first focus so the mobile search overlay appears immediately.
+  suppressKeyboardWhenHistory: false
 };
 
 function ensureSearchInputControllerBound() {
@@ -1382,7 +1459,7 @@ function ensureSearchInputControllerBound() {
   if (!input || input.dataset.searchControllerBound === 'true') return;
   input.dataset.searchControllerBound = 'true';
 
-  const config = window.SEARCH_UI_CONFIG || { closeKeyboardOnSubmit: false, keyboardOpenThresholdPx: 80, suppressKeyboardWhenHistory: true };
+  const config = window.SEARCH_UI_CONFIG || { closeKeyboardOnSubmit: false, keyboardOpenThresholdPx: 80, suppressKeyboardWhenHistory: false };
   let isCleaning = false;
   let suppressNextFocus = false;
   let lastSubmit = { query: '', at: 0 };
@@ -1421,7 +1498,7 @@ function ensureSearchInputControllerBound() {
   };
 
   const showHistoryPanel = () => {
-    performCompleteCleanup();
+    performCompleteCleanup({ preserveSearchOverlay: true });
     displaySearchHistory();
     state.searchActive = true;
     hideFavoritesList();
@@ -1434,6 +1511,59 @@ function ensureSearchInputControllerBound() {
     setSearchOpenState(Boolean(elements.searchResults && elements.searchResults.classList.contains('active')));
     scheduleSearchInsetsBurst();
   };
+
+  if (elements.searchBack && !elements.searchBack.dataset.bound) {
+    elements.searchBack.dataset.bound = 'true';
+    elements.searchBack.addEventListener('click', () => {
+      hideSearchResults();
+      input.blur();
+    });
+  }
+
+  if (elements.clearSearchHistory && !elements.clearSearchHistory.dataset.bound) {
+    elements.clearSearchHistory.dataset.bound = 'true';
+    elements.clearSearchHistory.addEventListener('click', () => {
+      clearSearchHistory();
+      showStatus('Your search history cleared', 'info', 2000);
+      displaySearchHistory();
+    });
+  }
+
+  const refreshSearchOptions = () => {
+    if (!elements.searchResultsList) return;
+    const activeId = input.getAttribute('aria-activedescendant');
+    const activeOption = activeId ? document.getElementById(activeId) : null;
+    const activeOptionInList = activeOption && elements.searchResultsList.contains(activeOption);
+    const options = elements.searchResultsList.querySelectorAll('.search-history-item, .content-card');
+    options.forEach((option, index) => {
+      option.id = `search-opt-${index}`;
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', 'false');
+    });
+    if (activeOptionInList) {
+      activeOption.setAttribute('aria-selected', 'true');
+      input.setAttribute('aria-activedescendant', activeOption.id);
+    } else if (activeId) {
+      input.removeAttribute('aria-activedescendant');
+    }
+  };
+
+  if (elements.searchResultsList && !elements.searchResultsList.dataset.optionsObserverBound) {
+    elements.searchResultsList.dataset.optionsObserverBound = 'true';
+    const observer = new MutationObserver(records => {
+      const hasOptionChange = records.some(record => {
+        const changedNodes = [...record.addedNodes, ...record.removedNodes];
+        return changedNodes.some(node => (
+          node.nodeType === Node.ELEMENT_NODE &&
+          (node.matches('.search-history-item, .content-card') ||
+            node.querySelector('.search-history-item, .content-card'))
+        ));
+      });
+      if (hasOptionChange) refreshSearchOptions();
+    });
+    observer.observe(elements.searchResultsList, { childList: true, subtree: true });
+    refreshSearchOptions();
+  }
 
   if (elements.searchClear && !elements.searchClear.dataset.bound) {
     elements.searchClear.dataset.bound = 'true';
@@ -1511,6 +1641,7 @@ function ensureSearchInputControllerBound() {
       return;
     }
 
+    activateMobileSearchOverlay();
     setKeyboardOpenState(true);
 
     const currentQuery = (input.value || '').trim();
@@ -1545,6 +1676,8 @@ function ensureSearchInputControllerBound() {
   input.addEventListener('input', (e) => {
     const currentQuery = (e.target.value || '').trim();
     updateSearchClearButton();
+    input.removeAttribute('aria-activedescendant');
+    input.setAttribute('aria-autocomplete', currentQuery ? 'list' : 'none');
     cancelSearchForQueryChange(currentQuery);
 
     if (currentQuery === '') {
@@ -1563,7 +1696,7 @@ function ensureSearchInputControllerBound() {
       setSearchOpenState(true);
     } else {
       // Avoid showing stale results while the user is editing.
-      hideSearchResults();
+      hideSearchResults({ preserveOverlay: true });
     }
 
     scheduleSearchWithDebounce(currentQuery, input);
@@ -1625,13 +1758,12 @@ function ensureSearchInputControllerBound() {
     }
 
     if (e.key === 'Enter') {
-      // If a search result is focused, play it.
-      const focusedCard = elements.searchResultsList
-        ? (elements.searchResultsList.querySelector('.content-card.focused') || null)
+      const activeOption = elements.searchResultsList && input.getAttribute('aria-activedescendant')
+        ? document.getElementById(input.getAttribute('aria-activedescendant'))
         : null;
-      if (focusedCard) {
+      if (activeOption) {
         e.preventDefault();
-        try { focusedCard.click(); } catch {}
+        try { activeOption.click(); } catch {}
         closeSearchKeyboard();
         return;
       }
@@ -3646,7 +3778,7 @@ function preparePlaybackTransitionFromList({
   }
 }
 
-function hideSearchResults({ restoreFocus = false } = {}) {
+function hideSearchResults({ restoreFocus = false, preserveOverlay = false } = {}) {
   // Abort any ongoing search operations
   if (typeof window.abortAllSearchOperations === 'function') {
     window.abortAllSearchOperations();
@@ -3659,6 +3791,7 @@ function hideSearchResults({ restoreFocus = false } = {}) {
   } catch {}
   state.searchActive = false;
   setSearchOpenState(false);
+  if (!preserveOverlay) deactivateMobileSearchOverlay();
   hideFavoritesList();
 
   if (restoreFocus) {
@@ -3725,9 +3858,9 @@ function setupSearchFocusBehavior() {
   ensureSearchInputControllerBound();
 }
 
-function performCompleteCleanup() {
+function performCompleteCleanup({ preserveSearchOverlay = false } = {}) {
   // Ocultar resultados visualmente
-  hideSearchResults();
+  hideSearchResults({ preserveOverlay: preserveSearchOverlay });
 
   // Limpiar estado de búsqueda
   state.searchResults = [];
@@ -3771,28 +3904,20 @@ function navigateSearchResults(direction) {
     if (!elements.searchResults || !elements.searchResults.classList.contains('active')) return;
     if (!elements.searchResultsList) return;
 
-    const cards = Array.from(elements.searchResultsList.querySelectorAll('.content-card'));
-    if (!cards.length) return;
+    const options = Array.from(elements.searchResultsList.querySelectorAll('[role="option"]'));
+    if (!options.length) return;
+    const activeId = elements.searchInput.getAttribute('aria-activedescendant');
+    const currentIndex = options.findIndex(option => option.id === activeId);
+    let nextIndex = currentIndex + (direction === 'down' ? 1 : -1);
+    if (currentIndex < 0) nextIndex = direction === 'down' ? 0 : options.length - 1;
+    if (nextIndex < 0) nextIndex = options.length - 1;
+    if (nextIndex >= options.length) nextIndex = 0;
 
-    const currentFocused = elements.searchResultsList.querySelector('.content-card.focused');
-    let nextCard;
-
-    if (!currentFocused) {
-      nextCard = direction === 'down' ? cards[0] : cards[cards.length - 1];
-    } else {
-      const currentIndex = cards.indexOf(currentFocused);
-      let nextIndex = direction === 'down' ? currentIndex + 1 : currentIndex - 1;
-      if (nextIndex < 0) nextIndex = cards.length - 1;
-      if (nextIndex >= cards.length) nextIndex = 0;
-      nextCard = cards[nextIndex];
-    }
-
-    for (const c of cards) c.classList.remove('focused');
-    if (!nextCard) return;
-    nextCard.classList.add('focused');
-
-    try { nextCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch {}
-    try { nextCard.focus({ preventScroll: true }); } catch { try { nextCard.focus(); } catch {} }
+    options.forEach(option => option.setAttribute('aria-selected', 'false'));
+    const nextOption = options[nextIndex];
+    nextOption.setAttribute('aria-selected', 'true');
+    elements.searchInput.setAttribute('aria-activedescendant', nextOption.id);
+    try { nextOption.scrollIntoView({ block: 'nearest' }); } catch {}
   } catch {
     // ignore
   }
@@ -5366,6 +5491,12 @@ function renderCardGrid(container, items, context = 'search', clearExisting = tr
       ? item.__globalIndex
       : (clearExisting ? index : state.searchResults.length - items.length + index);
     const card = buildContentCard(item, context, globalIndex);
+    if (container === elements.searchResultsList) {
+      const optionIndex = container.querySelectorAll('.search-history-item, .content-card').length + index;
+      card.id = `search-opt-${optionIndex}`;
+      card.setAttribute('role', 'option');
+      card.setAttribute('aria-selected', 'false');
+    }
     fragment.appendChild(card);
   });
   grid.appendChild(fragment);
@@ -9015,6 +9146,7 @@ function displaySearchHistory() {
       initializePanelToolbarsOnce();
       if (elements.searchResultsHeader) elements.searchResultsHeader.hidden = false;
       if (elements.searchResultsCount) elements.searchResultsCount.textContent = 'Recent searches';
+      if (elements.clearSearchHistory) elements.clearSearchHistory.hidden = true;
       try { ensureSearchFiltersHeader(); } catch {}
     } catch {}
     state.searchActive = true;
@@ -9031,15 +9163,18 @@ function displaySearchHistory() {
 
     const historyItem = document.createElement('div');
     historyItem.className = 'search-history-item';
+    historyItem.id = `search-opt-${index}`;
     historyItem.setAttribute('role', 'option');
-    historyItem.setAttribute('tabindex', '0');
+    historyItem.setAttribute('aria-selected', 'false');
     historyItem.setAttribute('aria-label', query);
 
     historyItem.innerHTML = `
-      <span class="history-icon" aria-hidden="true">🕐</span>
+      <svg class="history-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>
+      </svg>
       <span class="history-query">${escapeHtml(query)}</span>
       ${timeLabel ? `<span class="history-time" aria-hidden="true">${escapeHtml(timeLabel)}</span>` : ''}
-      <button class="history-remove btn-tertiary" data-index="${index}" title="Remove" aria-label="Remove ${escapeHtml(query)}">✕</button>
+      <button class="history-remove btn-tertiary" type="button" data-index="${index}" title="Remove" aria-label="Remove ${escapeHtml(query)}">×</button>
     `;
 
     const triggerSearch = () => {
@@ -9058,6 +9193,10 @@ function displaySearchHistory() {
       removeFromSearchHistory(index);
       displaySearchHistory();
     };
+
+    const keepInputFocused = (e) => e.preventDefault();
+    historyItem.addEventListener('pointerdown', keepInputFocused);
+    historyItem.addEventListener('mousedown', keepInputFocused);
 
     // Click: search on item click, remove on button click
     historyItem.addEventListener('click', (e) => {
@@ -9079,22 +9218,13 @@ function displaySearchHistory() {
     // Remove button click
     const removeBtn = historyItem.querySelector('.history-remove');
     if (removeBtn) {
+      removeBtn.addEventListener('pointerdown', keepInputFocused);
+      removeBtn.addEventListener('mousedown', keepInputFocused);
       removeBtn.addEventListener('click', removeItem);
     }
 
     fragment.appendChild(historyItem);
   });
-
-  // Clear all button
-  const clearAllDiv = document.createElement('div');
-  clearAllDiv.className = 'search-history-clear';
-  clearAllDiv.innerHTML = '<button class="clear-history-btn">Clear history</button>';
-  clearAllDiv.querySelector('.clear-history-btn').addEventListener('click', () => {
-    clearSearchHistory();
-    showStatus('Your search history cleared', 'info', 2000);
-    displaySearchHistory();
-  });
-  fragment.appendChild(clearAllDiv);
 
   elements.searchResultsList.innerHTML = '';
   elements.searchResultsList.appendChild(fragment);
@@ -9103,6 +9233,7 @@ function displaySearchHistory() {
     initializePanelToolbarsOnce();
     if (elements.searchResultsHeader) elements.searchResultsHeader.hidden = false;
     if (elements.searchResultsCount) elements.searchResultsCount.textContent = `Recent searches (${history.length})`;
+    if (elements.clearSearchHistory) elements.clearSearchHistory.hidden = false;
     try { ensureSearchFiltersHeader(); } catch {}
   } catch {}
   state.searchActive = true;

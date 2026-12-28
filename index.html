@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <style>
     html, body {
       background-color: var(--theme-bg, #121316) !important;
@@ -145,6 +145,11 @@
 
         <div class="search-section">
           <div class="search-container">
+            <button id="search-back" class="search-back-btn" type="button" aria-label="Close search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+            </button>
             <div class="search-input-wrapper">
               <span class="search-input-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
@@ -157,6 +162,10 @@
                 type="search"
                 placeholder="Search for songs, artists, albums..."
                 aria-label="Search for songs, artists, albums"
+                role="combobox"
+                aria-expanded="false"
+                aria-controls="search-suggestions-listbox"
+                aria-autocomplete="none"
                 autocomplete="off"
                 autocapitalize="none"
                 autocorrect="off"
@@ -175,6 +184,7 @@
             <div id="search-results-header" class="search-results-header panel-header" hidden>
               <div class="search-results-summary" aria-live="polite">
                 <span id="search-results-count">Results:</span>
+                <button id="clear-search-history" class="clear-history-btn" type="button" hidden>Clear all</button>
               </div>
               <div class="search-results-controls" aria-label="Search results controls">
                 <div id="search-type-filters" class="filter-pills" aria-label="Filter by type"></div>
@@ -186,7 +196,7 @@
                 </button>
               </div>
             </div>
-            <div id="search-results-list" class="search-results-list content-list" role="list" aria-label="Search results"></div>
+            <div id="search-suggestions-listbox" class="search-results-list content-list" role="listbox" aria-label="Search suggestions"></div>
           </div>
         </div>
       </div>
@@ -705,6 +715,7 @@
   <script src="js/playback.js" defer></script>
   <script src="js/tracklist.js" defer></script>
   <script src="js/playlist-manager.js" defer></script>
+  <script src="src/services/ViewportKeyboardAdapter.js" defer></script>
   <script src="js/ui.js" defer></script>
   <script src="js/PlayerStatusViews.js" defer></script>
   <script src="js/player-title.js" defer></script>
