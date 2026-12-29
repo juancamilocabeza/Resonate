@@ -6221,11 +6221,23 @@ function updatePlayButtonState() {
     if (elements.favoriteBtn) elements.favoriteBtn.disabled = false;
     if (elements.favoriteBtn) elements.favoriteBtn.title = 'Add to resonates';
 
-    // Prev/Next depend on having a restored context; keep them conservative.
-    if (elements.prevBtn) elements.prevBtn.disabled = true;
-    if (elements.nextBtn) elements.nextBtn.disabled = true;
-    if (elements.prevBtn) elements.prevBtn.title = 'Resume to enable navigation';
-    if (elements.nextBtn) elements.nextBtn.title = 'Resume to enable navigation';
+    const playbackManager = window.playbackManager;
+    const currentContext = playbackManager && typeof playbackManager.getCurrentContext === 'function'
+      ? playbackManager.getCurrentContext()
+      : null;
+    const contextItems = currentContext && playbackManager.contextData
+      ? playbackManager.contextData[currentContext]?.items
+      : null;
+    const hasNavigableContext = Array.isArray(contextItems) && contextItems.length > 1;
+    const hasPreviousTrack = hasNavigableContext ||
+      (Array.isArray(state.playbackHistory) && state.playbackHistory.length > 0);
+    const hasNextTrack = hasNavigableContext ||
+      (Array.isArray(state.playbackForward) && state.playbackForward.length > 0);
+
+    if (elements.prevBtn) elements.prevBtn.disabled = !hasPreviousTrack;
+    if (elements.nextBtn) elements.nextBtn.disabled = !hasNextTrack;
+    if (elements.prevBtn) elements.prevBtn.title = hasPreviousTrack ? 'Previous track' : 'Resume to enable navigation';
+    if (elements.nextBtn) elements.nextBtn.title = hasNextTrack ? 'Next track' : 'Resume to enable navigation';
 
     if (elements.shuffleFavoritesBtn) elements.shuffleFavoritesBtn.disabled = true;
     if (elements.shuffleFavoritesBtn) elements.shuffleFavoritesBtn.title = 'Shuffle resonates';
