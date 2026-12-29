@@ -3973,7 +3973,7 @@ async function playPreviousInContext() {
       } else {
         await playPreviousInContext();
       }
-    } else if (context === 'favorites') {
+    } else if (context === 'favorites' || context === 'resontes') {
       // Use cache for favorites
       if (!prevItem.url) {
         logPlayback('error', 'Favorite without valid URL', prevItem);
@@ -4018,9 +4018,9 @@ async function playPreviousInContext() {
         logPlayback('error', 'Error playing previous album track', error);
         setTimeout(() => playPreviousInContext(), 1000);
       }
-    } else if (context === 'searchPlaylist') {
+    } else if (context === 'searchPlaylist' || context === 'playlist') {
       // Reproducir desde la lista de búsqueda precargada
-      await playAudioTrackOptimized(prevItem, prevItem.id, 0, 1);
+      await playAudioTrackOptimized(prevItem, prevItem.albumId || prevItem.id, 0, 1);
     }
     
     // Try/catch global para la función completa

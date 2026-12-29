@@ -1741,6 +1741,30 @@ test('Context playback advances and loops continuously at the end of the queue',
   assert.deepEqual(played, ['Second', 'First']);
 });
 
+test('Previous navigation works in user playlist and resontes contexts', async () => {
+  const { context, state } = await createPlayer();
+  const played = [];
+  const tracks = [
+    { id: 'first', url: 'https://archive.org/first.mp3' },
+    { id: 'second', url: 'https://archive.org/second.mp3' }
+  ];
+  context.playAudioTrackOptimized = async track => {
+    played.push(track.url);
+    return true;
+  };
+
+  for (const playbackContext of ['playlist', 'resontes']) {
+    context.playbackManager.setContext(playbackContext, tracks, 1);
+    state.currentTrack = tracks[1];
+    await context.playPreviousInContext();
+  }
+
+  assert.deepEqual(played, [
+    'https://archive.org/first.mp3',
+    'https://archive.org/first.mp3'
+  ]);
+});
+
 test('Cast playback advances the queue on the receiver without starting local audio', async () => {
   const { context, audio, state } = await createPlayer();
   const tracks = [
