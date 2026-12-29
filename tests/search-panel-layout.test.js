@@ -93,13 +93,25 @@ assert.match(source, /input\.addEventListener\('keydown',\s*\(e\) => \{[\s\S]*?i
 
 const player = {
   attributes: {},
-  setAttribute(name, value) { this.attributes[name] = value },
+  calls: [],
+  setAttribute(name, value) {
+    this.calls.push(`aria-hidden:${value}`)
+    this.attributes[name] = value
+  },
+  contains(element) { return element === focusedPlayButton },
   inert: false
+}
+const focusedPlayButton = {
+  blur() {
+    activeStateContext.document.activeElement = null
+    player.calls.push('blur')
+  }
 }
 const activeClasses = new Set()
 const activeStateContext = {
   elements: { mainPlayerSection: player },
   document: {
+    activeElement: focusedPlayButton,
     body: {
       classList: {
         toggle(name, enabled) {
@@ -116,6 +128,8 @@ activeStateContext.setSearchActiveState(true)
 assert.ok(activeClasses.has('search-active'))
 assert.equal(player.attributes['aria-hidden'], 'true')
 assert.equal(player.inert, true)
+assert.equal(activeStateContext.document.activeElement, null)
+assert.deepEqual(player.calls, ['blur', 'aria-hidden:true'])
 activeStateContext.setSearchActiveState(false)
 assert.ok(!activeClasses.has('search-active'))
 assert.equal(player.attributes['aria-hidden'], 'false')
