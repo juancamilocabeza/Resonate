@@ -106,7 +106,7 @@
       return
     }
 
-    Promise.resolve(retry(track, track.id, track.trackIndex, track.totalTracks))
+    Promise.resolve(retry(track, track.id, track.trackIndex, track.totalTracks, true, { forceReload: true }))
       .catch(error => {
         window.logger?.error({ message: 'Playback retry failed', error }, 'PLAYBACK')
       })
