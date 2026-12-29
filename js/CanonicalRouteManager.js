@@ -44,10 +44,10 @@
       const trackIndex = Number.isInteger(track.trackIndex) ? track.trackIndex : null;
       const routeState = { trackId, albumId, trackIndex };
 
-      if (this.isHandlingPopState) {
-        window.history.replaceState(routeState, trackTitle, browserUrl);
-      } else {
+      if (!this.isHandlingPopState && window.state && window.state.userInteracted) {
         window.history.pushState(routeState, trackTitle, browserUrl);
+      } else {
+        window.history.replaceState(routeState, trackTitle, browserUrl);
       }
 
       return canonicalUrl;
