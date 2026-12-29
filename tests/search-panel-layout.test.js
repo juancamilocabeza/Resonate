@@ -9,10 +9,14 @@ const computeInsetsSource = source.match(/function computeOverlayInsets\([\s\S]*
 const applyInsetsSource = source.match(/function applyOverlayInsetVars\([\s\S]*?\n}\n/)
 const setSearchInsetsSource = source.match(/function setSearchPanelInsets\([\s\S]*?\n}\n/)
 const setSearchActiveSource = source.match(/function setSearchActiveState\(isActive\) \{[\s\S]*?\n\}/)
+const editableTargetSource = source.match(/function isEditableTarget\(target\) \{[\s\S]*?\n\}/)
+const desktopShortcutsSource = source.match(/function initializeDesktopShortcutsOnce\(\) \{[\s\S]*?\n\}/)
 assert.ok(computeInsetsSource, 'computeOverlayInsets should exist in ui.js')
 assert.ok(applyInsetsSource, 'applyOverlayInsetVars should exist in ui.js')
 assert.ok(setSearchInsetsSource, 'setSearchPanelInsets should exist in ui.js')
 assert.ok(setSearchActiveSource, 'setSearchActiveState should exist in ui.js')
+assert.ok(editableTargetSource, 'isEditableTarget should exist in ui.js')
+assert.ok(desktopShortcutsSource, 'initializeDesktopShortcutsOnce should exist in ui.js')
 
 const input = {
   getBoundingClientRect: () => ({ bottom: 200 })
@@ -109,6 +113,54 @@ assert.ok(!activeClasses.has('search-active'))
 assert.equal(player.attributes['aria-hidden'], 'false')
 assert.equal(player.inert, false)
 assert.doesNotMatch(setSearchActiveSource[0], /audio|playTrack|loadTrack|currentTime|pushState/)
+
+const shortcutListeners = {}
+const shortcutDocument = { activeElement: null }
+const shortcutContext = {
+  window: { __resonateDesktopShortcutsBound: false },
+  document: {
+    ...shortcutDocument,
+    addEventListener(name, listener) {
+      shortcutListeners[name] = listener
+    }
+  },
+  isDesktopExperience: () => true,
+  state: { searchActive: true },
+  elements: { resontesList: null },
+  hideSearchResults() {
+    throw new Error('Global shortcuts must not close search from an editable target')
+  }
+}
+vm.createContext(shortcutContext)
+vm.runInContext(
+  `${editableTargetSource[0]}\n${desktopShortcutsSource[0]}\ninitializeDesktopShortcutsOnce()`,
+  shortcutContext
+)
+for (const target of [
+  { tagName: 'INPUT' },
+  { tagName: 'TEXTAREA' },
+  { tagName: 'SELECT' },
+  {
+    tagName: 'SPAN',
+    closest: selector => selector === '[contenteditable="true"]' ? {} : null
+  }
+]) {
+  let prevented = false
+  shortcutListeners.keydown({
+    key: 'Escape',
+    target,
+    preventDefault() { prevented = true }
+  })
+  assert.equal(prevented, false, 'global shortcuts should ignore editable targets')
+}
+shortcutContext.document.activeElement = { tagName: 'INPUT' }
+let activeInputPrevented = false
+shortcutListeners.keydown({
+  key: 'Escape',
+  target: { tagName: 'BODY' },
+  preventDefault() { activeInputPrevented = true }
+})
+assert.equal(activeInputPrevented, false, 'global shortcuts should ignore an editable activeElement')
 
 function readThemeTokens(themeName) {
   const selector = themeName === 'night'
