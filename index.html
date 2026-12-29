@@ -48,14 +48,14 @@
   <meta name="cast-app-id" content="855FC5BE" data-allow-production="true">
   <link rel="manifest" href="/manifest.json" />
   <link rel="preconnect" href="https://archive.org" crossorigin>
-  <link rel="preload" href="css/resonate-bundle.css" as="style" />
-  <link rel="stylesheet" href="css/resonate-bundle.css" />
-  <link rel="stylesheet" href="css/player-editorial.css" />
-  <link rel="stylesheet" href="css/player-motion.css" />
-  <link rel="stylesheet" href="css/player-status-views.css" />
-  <link rel="stylesheet" href="styles/patch-look-and-feel.css" />
-  <link rel="stylesheet" href="css/player-immersion.css" />
-  <link rel="stylesheet" href="styles/theme.css" />
+  <link rel="preload" href="/css/resonate-bundle.css" as="style" />
+  <link rel="stylesheet" href="/css/resonate-bundle.css" />
+  <link rel="stylesheet" href="/css/player-editorial.css" />
+  <link rel="stylesheet" href="/css/player-motion.css" />
+  <link rel="stylesheet" href="/css/player-status-views.css" />
+  <link rel="stylesheet" href="/styles/patch-look-and-feel.css" />
+  <link rel="stylesheet" href="/css/player-immersion.css" />
+  <link rel="stylesheet" href="/styles/theme.css" />
 </head>
 <body>
   <div class="app" id="app" data-nosnippet>
@@ -690,41 +690,41 @@
       }
     })();
   </script>
-  <script src="js/theme.js" defer></script>
-  <script src="js/description-utils.js" defer></script>
-  <script src="js/A11yAnnouncer.js" defer></script>
-  <script src="js/logger.js" defer></script>
-  <script src="js/cover-manager.js" defer></script>
-  <script src="js/OfflineStatusManager.js" defer></script>
-  <script src="js/media-session-manager.js" defer></script>
-  <script src="js/wake-lock-manager.js" defer></script>
-  <script src="js/subtitle-manager.js" defer></script>
-  <script src="js/local-track-storage.js" defer></script>
-  <script src="js/cache.js" defer></script>
-  <script src="js/track-normalizer.js" defer></script>
-  <script src="js/adaptive-stream-controller.js" defer></script>
-  <script src="js/CanonicalRouteManager.js" defer></script>
-  <script src="js/SocialMetaManager.js" defer></script>
-  <script src="js/share.js" defer></script>
-  <script src="js/SEOStructuredData.js" defer></script>
-  <script src="js/album-tracks.js" defer></script>
-  <script src="js/loaders.js" defer></script>
-  <script src="js/PlayerMotion.js" defer></script>
-  <script src="js/playback.js" defer></script>
-  <script src="js/tracklist.js" defer></script>
-  <script src="js/playlist-manager.js" defer></script>
-  <script src="src/services/ViewportKeyboardAdapter.js" defer></script>
-  <script src="js/ui.js" defer></script>
-  <script src="js/PlayerStatusViews.js" defer></script>
-  <script src="js/player-title.js" defer></script>
-  <script src="js/offline.js" defer></script>
-  <script src="js/archive-monitor.js" defer></script>
-  <script src="js/battery.js" defer></script>
-  <script src="js/initialization.js" defer></script>
-  <script src="js/cast-controls.js" defer></script>
-  <script src="js/player-bottom-sheet.js" defer></script>
-  <script src="js/analytics.js" defer></script>
-  <script type="module" src="js/PlayerExperience.js"></script>
+  <script src="/js/theme.js" defer></script>
+  <script src="/js/description-utils.js" defer></script>
+  <script src="/js/A11yAnnouncer.js" defer></script>
+  <script src="/js/logger.js" defer></script>
+  <script src="/js/cover-manager.js" defer></script>
+  <script src="/js/OfflineStatusManager.js" defer></script>
+  <script src="/js/media-session-manager.js" defer></script>
+  <script src="/js/wake-lock-manager.js" defer></script>
+  <script src="/js/subtitle-manager.js" defer></script>
+  <script src="/js/local-track-storage.js" defer></script>
+  <script src="/js/cache.js" defer></script>
+  <script src="/js/track-normalizer.js" defer></script>
+  <script src="/js/adaptive-stream-controller.js" defer></script>
+  <script src="/js/CanonicalRouteManager.js" defer></script>
+  <script src="/js/SocialMetaManager.js" defer></script>
+  <script src="/js/share.js" defer></script>
+  <script src="/js/SEOStructuredData.js" defer></script>
+  <script src="/js/album-tracks.js" defer></script>
+  <script src="/js/loaders.js" defer></script>
+  <script src="/js/PlayerMotion.js" defer></script>
+  <script src="/js/playback.js" defer></script>
+  <script src="/js/tracklist.js" defer></script>
+  <script src="/js/playlist-manager.js" defer></script>
+  <script src="/src/services/ViewportKeyboardAdapter.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/PlayerStatusViews.js" defer></script>
+  <script src="/js/player-title.js" defer></script>
+  <script src="/js/offline.js" defer></script>
+  <script src="/js/archive-monitor.js" defer></script>
+  <script src="/js/battery.js" defer></script>
+  <script src="/js/initialization.js" defer></script>
+  <script src="/js/cast-controls.js" defer></script>
+  <script src="/js/player-bottom-sheet.js" defer></script>
+  <script src="/js/analytics.js" defer></script>
+  <script type="module" src="/js/PlayerExperience.js"></script>
   <script>
     if (window.location.hostname !== 'localhost' && !window.location.hostname.startsWith('127.')) {
       window.dataLayer = window.dataLayer || [];
@@ -756,10 +756,10 @@
   <script>
     (function() {
       var featureScripts = [
-        'js/search.js',
-        'js/search-history.js',
-        'js/playlist-ui.js',
-        'js/cast.js'
+        '/js/search.js',
+        '/js/search-history.js',
+        '/js/playlist-ui.js',
+        '/js/cast.js'
       ];
 
       function loadFeatureScripts() {
@@ -780,7 +780,7 @@
         }
 
         var loads = [
-          loadScript('js/search-query.js').then(function() {
+          loadScript('/js/search-query.js').then(function() {
             return loadScript(featureScripts[0]);
           })
         ];

@@ -98,7 +98,17 @@ assert.ok(contrastRatio('#121316', '#f8f9fa') >= 4.5, 'Day text should meet WCAG
 assert.ok(contrastRatio('#121316', '#ffffff') >= 4.5, 'Day text should meet WCAG AA on surfaces');
 assert.ok(contrastRatio('#5a606d', '#ffffff') >= 4.5, 'Day muted text should meet WCAG AA on surfaces');
 assert.ok(contrastRatio('#2bb6a3', '#121316') >= 3, 'Night focus accent should contrast against the paper background');
-assert.match(html, /href="styles\/patch-look-and-feel\.css"/);
+assert.match(html, /href="\/styles\/patch-look-and-feel\.css"/);
+assert.doesNotMatch(
+  html,
+  /(?:src|href)="(?:css|styles|js|src)\//,
+  'Local assets should resolve from the site root on nested track URLs'
+);
+assert.doesNotMatch(
+  html,
+  /["'](?:css|styles|js|src)\//,
+  'Dynamically loaded local assets should resolve from the site root'
+);
 assert.match(patch, /text-overflow:\s*ellipsis;/);
 assert.match(patch, /white-space:\s*nowrap;/);
 assert.match(patch, /max-width:\s*75ch;/);
