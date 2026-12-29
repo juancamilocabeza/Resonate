@@ -1059,6 +1059,7 @@ function setBodyUiState(className, enabled) {
 
 function setSearchOpenState(isOpen) {
   setBodyUiState('search-open', isOpen);
+  if (isOpen) activateSearchOverlay();
   if (elements.searchInput) {
     elements.searchInput.setAttribute('aria-expanded', String(Boolean(isOpen)));
     elements.searchInput.setAttribute('aria-controls', 'search-suggestions-listbox');
@@ -1074,14 +1075,23 @@ let searchOverlayHistoryEntry = false;
 let searchOverlayCloseTimer = null;
 let searchOverlayBackPending = false;
 
-function activateMobileSearchOverlay() {
+function setSearchActiveState(isActive) {
+  const active = Boolean(isActive);
+  document.body.classList.toggle('search-active', active);
+  const player = elements.mainPlayerSection || document.querySelector('.main-player-section');
+  if (!player) return;
+  player.setAttribute('aria-hidden', String(active));
+  player.inert = active;
+}
+
+function activateSearchOverlay() {
+  setSearchActiveState(true);
   if (!window.matchMedia('(max-width: 767px)').matches) return;
   if (searchOverlayCloseTimer) {
     clearTimeout(searchOverlayCloseTimer);
     searchOverlayCloseTimer = null;
   }
   document.body.classList.remove('search-closing');
-  document.body.classList.add('search-active');
 
   if (searchOverlayBackPending) return;
   if (searchOverlayHistoryEntry) return;
@@ -1095,9 +1105,9 @@ function activateMobileSearchOverlay() {
   searchOverlayHistoryEntry = true;
 }
 
-function deactivateMobileSearchOverlay({ restoreHistory = true } = {}) {
+function deactivateSearchOverlay({ restoreHistory = true } = {}) {
   const wasActive = document.body.classList.contains('search-active');
-  document.body.classList.remove('search-active');
+  setSearchActiveState(false);
   if (wasActive && window.matchMedia('(max-width: 767px)').matches) {
     document.body.classList.add('search-closing');
     if (searchOverlayCloseTimer) clearTimeout(searchOverlayCloseTimer);
@@ -1133,7 +1143,7 @@ if (!window._resonateSearchOverlayHistoryBound) {
     if (!searchOverlayHistoryEntry) return;
     searchOverlayHistoryEntry = false;
     hideSearchResults({ preserveOverlay: true });
-    deactivateMobileSearchOverlay({ restoreHistory: false });
+    deactivateSearchOverlay({ restoreHistory: false });
     try { elements.searchInput.blur(); } catch {}
   });
 }
@@ -1577,6 +1587,7 @@ function ensureSearchInputControllerBound() {
   // to avoid auto-opening the on-screen keyboard.
   input.addEventListener('pointerdown', (e) => {
     if (isCleaning) return;
+    activateSearchOverlay();
 
     const currentQuery = (input.value || '').trim();
     const panelOpen = Boolean(elements.searchResults && elements.searchResults.classList.contains('active'));
@@ -1625,7 +1636,7 @@ function ensureSearchInputControllerBound() {
       return;
     }
 
-    activateMobileSearchOverlay();
+    activateSearchOverlay();
     setKeyboardOpenState(true);
 
     const currentQuery = (input.value || '').trim();
@@ -1656,6 +1667,29 @@ function ensureSearchInputControllerBound() {
     updateSearchClearButton();
     scheduleSearchInsetsBurst();
   });
+
+  const searchSection = document.querySelector('.search-section');
+  if (searchSection) {
+    if (searchSection.dataset.focusoutCloseBound !== 'true') {
+      searchSection.dataset.focusoutCloseBound = 'true';
+      searchSection.addEventListener('focusout', (event) => {
+        if (!document.body.classList.contains('search-active')) return;
+        const nextTarget = event.relatedTarget;
+        if (!nextTarget || searchSection.contains(nextTarget)) return;
+        hideSearchResults();
+      });
+    }
+
+    if (searchSection.dataset.escapeCloseBound !== 'true') {
+      searchSection.dataset.escapeCloseBound = 'true';
+      searchSection.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !document.body.classList.contains('search-active')) return;
+        event.preventDefault();
+        hideSearchResults();
+        input.blur();
+      });
+    }
+  }
 
   input.addEventListener('input', (e) => {
     const currentQuery = (e.target.value || '').trim();
@@ -1768,27 +1802,15 @@ function ensureSearchInputControllerBound() {
     }
   });
 
-  // Tap outside closes the panel (mobile-friendly)
+  // Pointer interaction outside the search section closes it on every viewport.
   if (!window._resonateSearchOutsideCloseInit) {
     window._resonateSearchOutsideCloseInit = true;
     document.addEventListener('pointerdown', (e) => {
       try {
-        // Desktop inline: don't auto-close on outside clicks.
-        const isDesktopInline = isDesktopExperience();
-        if (isDesktopInline) return;
-
-        if (!elements.searchResults || !elements.searchResults.classList.contains('active')) return;
-
+        if (!document.body.classList.contains('search-active')) return;
         const target = e.target;
-
-        // Theme toggle should not close overlays (search/favorites).
-        const themeToggle = document.getElementById('theme-toggle');
-        if (themeToggle && target && themeToggle.contains(target)) return;
-
-        const container = document.querySelector('.search-container');
-        if (container && container.contains(target)) return;
-        if (elements.searchResults.contains(target)) return;
-        if (elements.favoritesList && elements.favoritesList.contains(target)) return;
+        const searchSection = document.querySelector('.search-section');
+        if (searchSection && target && searchSection.contains(target)) return;
 
         hideSearchResults();
         try {
@@ -3775,7 +3797,7 @@ function hideSearchResults({ restoreFocus = false, preserveOverlay = false } = {
   } catch {}
   state.searchActive = false;
   setSearchOpenState(false);
-  if (!preserveOverlay) deactivateMobileSearchOverlay();
+  if (!preserveOverlay) deactivateSearchOverlay();
   hideFavoritesList();
 
   if (restoreFocus) {
