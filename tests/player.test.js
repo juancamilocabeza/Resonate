@@ -153,9 +153,10 @@ async function createPlayer() {
     fetch: async () => { throw new Error('Unexpected fetch in playback unit test'); },
     showStatus() {}
   };
+  const windowListeners = new Map();
   context.window = context;
   context.elements = { audio, playBtn: playButton };
-  context.addEventListener = () => {};
+  context.addEventListener = (type, listener) => windowListeners.set(type, listener);
   context.getComputedStyle = () => ({ display: 'none' });
 
   vm.createContext(context);
@@ -164,7 +165,7 @@ async function createPlayer() {
   vm.runInContext(normalizerSource, context, { filename: 'js/track-normalizer.js' });
   vm.runInContext(playbackSource, context, { filename: 'js/playback.js' });
 
-  return { context, audio, playButton, state, announcements };
+  return { context, audio, playButton, state, announcements, windowListeners };
 }
 
 async function createSandbox(globals = {}) {
@@ -1298,7 +1299,7 @@ test('Playback controls are ignored while a track is loading', async () => {
 });
 
 test('Keyboard seeking clamps at track boundaries and supports Home/End', async () => {
-  const { context, audio } = await createPlayer();
+  const { context, audio, windowListeners } = await createPlayer();
   const progressBar = Object.assign(createEventTarget(), {
     classList: createClassList(),
     getBoundingClientRect: () => ({ left: 0, width: 120 }),
@@ -1312,6 +1313,7 @@ test('Keyboard seeking clamps at track boundaries and supports Home/End', async 
   let progressUpdates = 0;
   context.updateProgressBar = () => { progressUpdates += 1; };
   context.setupProgressBarInteraction();
+  assert.equal(windowListeners.has('unload'), false);
 
   const press = key => progressBar.dispatchEvent({ type: 'keydown', key });
   audio.currentTime = 2;

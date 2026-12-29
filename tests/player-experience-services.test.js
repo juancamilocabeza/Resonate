@@ -21,6 +21,25 @@ assert.ok(ColorExtractor.contrastRatio(foreground, toRgb(colors.primary)) >= 4.5
 assert.ok(ColorExtractor.contrastRatio(foreground, toRgb(colors.secondary)) >= 4.5)
 assert.deepEqual(await ColorExtractor.extract(''), ColorExtractor.getFallbackColors())
 
+const previousImage = globalThis.Image
+const previousWindow = globalThis.window
+let externalImageRequests = 0
+globalThis.window = { location: { href: 'https://resonate.example/', origin: 'https://resonate.example' } }
+globalThis.Image = class {
+  constructor () {
+    externalImageRequests++
+  }
+}
+assert.deepEqual(
+  await ColorExtractor.extract('https://archive.org/services/img/awakening_librivox'),
+  ColorExtractor.getFallbackColors()
+)
+assert.equal(externalImageRequests, 0)
+globalThis.Image = previousImage
+if (previousImage === undefined) delete globalThis.Image
+if (previousWindow === undefined) delete globalThis.window
+else globalThis.window = previousWindow
+
 const currentTrack = { title: 'Currently playing' }
 const first = { title: 'First upcoming' }
 const second = { title: 'Second upcoming' }
@@ -33,7 +52,6 @@ assert.equal(currentTrack.title, 'Currently playing')
 assert.equal(reorderQueue(queue, -1, 0), null)
 assert.deepEqual(queue, [second, third, first])
 
-const previousWindow = globalThis.window
 const previousDocument = globalThis.document
 const scheduledFrames = new Map()
 const cancelledFrames = []
