@@ -6,6 +6,22 @@ const PREFETCH_REMAINING_SECONDS = 15
 const MANUAL_CROSSFADE_SECONDS = 0.1
 const CROSSFADE_STEPS = 10
 
+function normalizeTrackUrl (url) {
+  try {
+    const normalizedUrl = new URL(url, globalThis.location?.href || 'http://localhost/')
+    normalizedUrl.hash = ''
+    return normalizedUrl.href
+  } catch {
+    return String(url || '').trim()
+  }
+}
+
+function isSameTrack (track, currentTrack) {
+  const sameId = track.id != null && currentTrack.id != null &&
+    String(track.id) === String(currentTrack.id)
+  return sameId || normalizeTrackUrl(track.url) === normalizeTrackUrl(currentTrack.url)
+}
+
 export class GaplessAudioScheduler {
   constructor (options = {}) {
     if (!options.context) throw new TypeError('An AudioContext is required')
@@ -81,6 +97,10 @@ export class GaplessAudioScheduler {
   async play (track, options = {}) {
     this.assertActive()
     this.validateTrack(track)
+    if (this.current && !options.forceReload && isSameTrack(track, this.current.track)) {
+      if (options.nextTrack) this.setNextTrack(options.nextTrack)
+      return this.current.source
+    }
     await this.resumeContext()
     const buffer = options.buffer || await this.engine.loadTrack(track.url)
     if (this.destroyed) return null

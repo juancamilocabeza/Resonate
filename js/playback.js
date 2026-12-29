@@ -2362,7 +2362,34 @@ function isTrackResonteSafe(track) {
 
 
 // Play audio track with UI updates and state management
-async function playAudioTrackOptimized(track, identifier, trackIndex = 0, totalTracks = 1, showProgress = true) {
+function normalizePlaybackUrl(url) {
+  try {
+    const normalizedUrl = new URL(url, window.location.origin || window.location.href);
+    normalizedUrl.hash = '';
+    return normalizedUrl.href;
+  } catch {
+    return String(url || '').trim();
+  }
+}
+
+function isSameLoadedPlaybackTrack(track, audioEl) {
+  const currentTrack = state && state.currentTrack;
+  const audioUrl = audioEl && (audioEl.src || audioEl.currentSrc);
+  const loadedUrl = state && (state.currentAudioUrl || currentTrack?.url);
+  if (!track || !currentTrack || !audioUrl || !loadedUrl) return false;
+
+  const sameId = track.id != null && currentTrack.id != null &&
+    String(track.id) === String(currentTrack.id);
+  const sameUrl = track.url && currentTrack.url &&
+    normalizePlaybackUrl(track.url) === normalizePlaybackUrl(currentTrack.url);
+  const sourceMatches = normalizePlaybackUrl(audioUrl) === normalizePlaybackUrl(loadedUrl);
+  return sourceMatches && (sameId || sameUrl);
+}
+
+async function playAudioTrackOptimized(track, identifier, trackIndex = 0, totalTracks = 1, showProgress = true, options = {}) {
+  const loadedAudioEl = getElementsSafe().audio;
+  if (!options?.forceReload && isSameLoadedPlaybackTrack(track, loadedAudioEl)) return true;
+
   if (isPlaybackOffline()) {
     const availability = await getOfflineTrackAvailability(track && track.url)
     if (!availability.available) {
