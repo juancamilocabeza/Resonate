@@ -167,6 +167,36 @@ assert.equal(await manualScheduler.resume(), true)
 assert.ok(Math.abs(manualContext.sources.at(-1).offset - 0.05) < 1e-9)
 manualScheduler.destroy()
 
+let sameTrackLoads = 0
+const sameTrackContext = createContext()
+const sameTrackScheduler = new GaplessAudioScheduler({
+  context: sameTrackContext,
+  prefetchEngine: {
+    loadTrack: async url => {
+      sameTrackLoads += 1
+      return { url, duration: 20 }
+    },
+    destroy () {}
+  },
+  requestAnimationFrame: null,
+  document: null
+})
+await sameTrackScheduler.play({ id: 'same-track', url: 'same-track.mp3' })
+const originalSource = sameTrackScheduler.current.source
+sameTrackContext.currentTime = 7
+await sameTrackScheduler.play({ id: 'same-track', url: 'alternate-source.mp3' })
+await sameTrackScheduler.play({ id: 'another-id', url: 'same-track.mp3' })
+assert.equal(sameTrackScheduler.current.source, originalSource)
+assert.equal(sameTrackScheduler.current.offset, 0)
+assert.equal(sameTrackLoads, 1)
+await sameTrackScheduler.play(
+  { id: 'same-track', url: 'same-track.mp3' },
+  { forceReload: true }
+)
+assert.notEqual(sameTrackScheduler.current.source, originalSource)
+assert.equal(sameTrackLoads, 2)
+sameTrackScheduler.destroy()
+
 const followingCacheRequests = []
 const followingContext = createContext()
 const followingScheduler = new GaplessAudioScheduler({

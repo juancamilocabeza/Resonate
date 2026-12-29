@@ -241,6 +241,12 @@ test('Canonical routes update the document, browser history, and restore playbac
     }
   };
   const document = {
+    body: {
+      classList: {
+        searchActive: false,
+        contains(value) { return value === 'search-active' && this.searchActive }
+      }
+    },
     head,
     createElement(tagName) {
       const attributes = {};
@@ -305,6 +311,50 @@ test('Canonical routes update the document, browser history, and restore playbac
 
   assert.equal(historyCalls[1][0], 'replace');
   assert.equal(historyCalls[1][3], 'https://resonate.test/track/previous-song');
+
+  await listeners.get('popstate')({ state: { ...routeState, searchOverlay: true } });
+  assert.equal(restoredTracks.length, 1);
+
+  document.body.classList.searchActive = true;
+  await listeners.get('popstate')({ state: routeState });
+  assert.equal(restoredTracks.length, 1);
+
+  document.body.classList.searchActive = false;
+  context._resonateSearchOverlayBackPending = true;
+  await listeners.get('popstate')({ state: routeState });
+  assert.equal(context._resonateSearchOverlayBackPending, false);
+  assert.equal(restoredTracks.length, 1);
+});
+
+test('Re-requesting the loaded track does not restart audio playback', async () => {
+  const { context, audio, state } = await createPlayer();
+  const loadedTrack = {
+    id: 'loaded-track',
+    url: audio.src,
+    title: 'Loaded track'
+  };
+  state.currentTrack = loadedTrack;
+  state.currentAudioUrl = audio.src;
+  audio.paused = false;
+  audio.currentTime = 42;
+
+  const sameUrlWithDifferentId = { ...loadedTrack, id: 'another-id' };
+  assert.equal(
+    await context.playAudioTrackOptimized(sameUrlWithDifferentId, 'another-id'),
+    true
+  );
+
+  const sameIdWithDifferentUrl = { ...loadedTrack, url: 'https://archive.org/alternate.mp3' };
+  assert.equal(
+    await context.playAudioTrackOptimized(sameIdWithDifferentUrl, 'loaded-track'),
+    true
+  );
+
+  assert.equal(audio.currentTime, 42);
+  assert.equal(audio.paused, false);
+  assert.equal(audio.playCalls, 0);
+  assert.equal(audio.pauseCalls, 0);
+  assert.equal(state.isLoading, false);
 });
 
 test('Social metadata updates Open Graph and Twitter tags without leaving stale track data', async () => {

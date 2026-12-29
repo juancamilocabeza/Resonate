@@ -40,24 +40,6 @@ function releaseWakeLock() {
   } catch {}
 }
 
-function handleVisibilityChange() {
-  if (document.visibilityState === 'visible') {
-    // Si el audio está pausado pero no por el usuario, y no ha terminado de cargar, reintentar carga
-    try {
-      const audio = window.elements && window.elements.audio;
-      if (audio && audio.readyState < 3 && audio.src && !audio.ended && !audio.paused) {
-        // Forzar recarga de la pista
-        const src = audio.src;
-        audio.load();
-        audio.src = src;
-        audio.play().catch(() => {});
-      }
-    } catch {}
-  }
-}
-
-document.addEventListener('visibilitychange', handleVisibilityChange, false);
-
 // Wake Lock: solicitar al iniciar playback, liberar al pausar
 
 function setupWakeLockAndLoaderHandlers() {
@@ -1129,6 +1111,7 @@ function deactivateMobileSearchOverlay({ restoreHistory = true } = {}) {
   if (restoreHistory && searchOverlayHistoryEntry) {
     searchOverlayHistoryEntry = false;
     searchOverlayBackPending = true;
+    window._resonateSearchOverlayBackPending = true;
     window.history.back();
   }
 }
@@ -1138,6 +1121,7 @@ if (!window._resonateSearchOverlayHistoryBound) {
   window.addEventListener('popstate', () => {
     if (searchOverlayBackPending) {
       searchOverlayBackPending = false;
+      window._resonateSearchOverlayBackPending = false;
       if (document.body.classList.contains('search-active')) {
         const currentState = window.history.state;
         const state = currentState && typeof currentState === 'object' ? currentState : {};

@@ -55,6 +55,14 @@
 
     async handlePopState(event) {
       const routeState = event && event.state;
+      if (
+        routeState?.searchOverlay ||
+        window._resonateSearchOverlayBackPending ||
+        window.document?.body?.classList?.contains('search-active')
+      ) {
+        window._resonateSearchOverlayBackPending = false;
+        return;
+      }
       if (!routeState || !routeState.trackId) return;
 
       this.isHandlingPopState = true;
