@@ -1670,6 +1670,8 @@ function ensureSearchInputControllerBound() {
 
   const searchSection = document.querySelector('.search-section');
   if (searchSection) {
+    searchSection.addEventListener('focusin', () => activateSearchOverlay());
+    searchSection.addEventListener('pointerdown', () => activateSearchOverlay());
     if (searchSection.dataset.focusoutCloseBound !== 'true') {
       searchSection.dataset.focusoutCloseBound = 'true';
       searchSection.addEventListener('focusout', (event) => {

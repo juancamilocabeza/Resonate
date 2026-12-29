@@ -311,6 +311,12 @@ body {
   background-color: var(--theme-player-bg);
 }
 
+body.search-active .main-player-section {
+  transform: translateY(calc(100% + 24px));
+  opacity: 0;
+  pointer-events: none;
+}
+
 .main-player-section .current-track-info .title,
 .main-player-section .current-track-info .title .title-text {
   color: var(--theme-text-primary);
