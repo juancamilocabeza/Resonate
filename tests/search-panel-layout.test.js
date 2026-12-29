@@ -84,6 +84,12 @@ assert.match(themeCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.main-
 assert.doesNotMatch(themeCss, /body\.search-active \.main-player-section\s*\{[^}]*display:\s*none/s)
 assert.match(source, /searchSection\.addEventListener\('focusin',\s*\(\) => activateSearchOverlay\(\)\)/)
 assert.match(source, /searchSection\.addEventListener\('pointerdown',\s*\(\) => activateSearchOverlay\(\)\)/)
+assert.doesNotMatch(
+  source,
+  /input\.addEventListener\(['"]search['"]/,
+  'native search events must not blur the input during incremental edits'
+)
+assert.match(source, /input\.addEventListener\('keydown',\s*\(e\) => \{[\s\S]*?if \(e\.key === 'Enter'\)/)
 
 const player = {
   attributes: {},
