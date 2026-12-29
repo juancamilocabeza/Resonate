@@ -298,11 +298,23 @@ body {
   color: var(--theme-text-primary);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease !important;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease,
+    border-color 300ms ease,
+    transform 220ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 180ms ease !important;
+  will-change: transform, opacity;
 }
 
 .app.has-art-background .main-player-section {
   background-color: var(--theme-player-bg);
+}
+
+body.search-active .main-player-section {
+  transform: translateY(calc(100% + 24px));
+  opacity: 0;
+  pointer-events: none;
 }
 
 .main-player-section .current-track-info .title,
@@ -570,7 +582,7 @@ button {
     position: relative;
   }
 
-  body:not(.search-active) .search-results.active {
+  .search-results.active {
     position: absolute;
     top: calc(var(--search-bar-height, 56px) + 8px);
     right: 0;
@@ -591,6 +603,10 @@ button {
     max-height: none;
     padding-bottom: calc(10px + 6rem);
     overflow: visible;
+  }
+
+  body.search-active .search-results-list {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
   }
 }
 
@@ -688,7 +704,7 @@ button {
     width: 100%;
     max-width: none;
     max-height: none;
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: 0;
     overflow: hidden;
     border: 0;
     border-radius: 0;
@@ -708,24 +724,13 @@ button {
     flex: 1 1 auto;
     min-height: 0;
     max-height: none;
-    padding: 4px 10px calc(8px + env(safe-area-inset-bottom));
+    padding: 4px 10px calc(16px + env(safe-area-inset-bottom));
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
   }
 
-  body.search-active .main-player-section {
-    transform: translateY(120%);
-    opacity: 0;
-    pointer-events: none;
-    transition: transform 200ms ease, opacity 200ms ease;
-    will-change: transform, opacity;
-  }
-
-  body:not(.search-active) .main-player-section {
-    transition: transform 200ms ease, opacity 200ms ease;
-  }
 }
 
 @keyframes search-overlay-in {

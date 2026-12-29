@@ -315,15 +315,21 @@ test('Canonical routes update the document, browser history, and restore playbac
   await listeners.get('popstate')({ state: { ...routeState, searchOverlay: true } });
   assert.equal(restoredTracks.length, 1);
 
+  context.matchMedia = () => ({ matches: false });
   document.body.classList.searchActive = true;
   await listeners.get('popstate')({ state: routeState });
-  assert.equal(restoredTracks.length, 1);
+  assert.equal(restoredTracks.length, 2, 'desktop search activity should not suppress track-route restoration');
+
+  context.matchMedia = () => ({ matches: true });
+  document.body.classList.searchActive = true;
+  await listeners.get('popstate')({ state: routeState });
+  assert.equal(restoredTracks.length, 2, 'the mobile search overlay should continue to suppress track-route restoration');
 
   document.body.classList.searchActive = false;
   context._resonateSearchOverlayBackPending = true;
   await listeners.get('popstate')({ state: routeState });
   assert.equal(context._resonateSearchOverlayBackPending, false);
-  assert.equal(restoredTracks.length, 1);
+  assert.equal(restoredTracks.length, 2);
 });
 
 test('Re-requesting the loaded track does not restart audio playback', async () => {

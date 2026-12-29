@@ -1059,6 +1059,7 @@ function setBodyUiState(className, enabled) {
 
 function setSearchOpenState(isOpen) {
   setBodyUiState('search-open', isOpen);
+  if (isOpen) setSearchActive(true);
   if (elements.searchInput) {
     elements.searchInput.setAttribute('aria-expanded', String(Boolean(isOpen)));
     elements.searchInput.setAttribute('aria-controls', 'search-suggestions-listbox');
@@ -1067,6 +1068,19 @@ function setSearchOpenState(isOpen) {
       (elements.searchInput.value || '').trim() ? 'list' : 'none'
     );
     if (!isOpen) elements.searchInput.removeAttribute('aria-activedescendant');
+  }
+}
+
+function setSearchActive(isActive) {
+  const active = Boolean(isActive);
+  setBodyUiState('search-active', active);
+  const player = elements.mainPlayerSection;
+  if (!player) return;
+  player.setAttribute('aria-hidden', String(active));
+  if (active) {
+    player.setAttribute('inert', '');
+  } else {
+    player.removeAttribute('inert');
   }
 }
 
@@ -1081,7 +1095,7 @@ function activateMobileSearchOverlay() {
     searchOverlayCloseTimer = null;
   }
   document.body.classList.remove('search-closing');
-  document.body.classList.add('search-active');
+  setSearchActive(true);
 
   if (searchOverlayBackPending) return;
   if (searchOverlayHistoryEntry) return;
@@ -1097,7 +1111,7 @@ function activateMobileSearchOverlay() {
 
 function deactivateMobileSearchOverlay({ restoreHistory = true } = {}) {
   const wasActive = document.body.classList.contains('search-active');
-  document.body.classList.remove('search-active');
+  setSearchActive(false);
   if (wasActive && window.matchMedia('(max-width: 767px)').matches) {
     document.body.classList.add('search-closing');
     if (searchOverlayCloseTimer) clearTimeout(searchOverlayCloseTimer);
@@ -1496,6 +1510,18 @@ function ensureSearchInputControllerBound() {
     scheduleSearchInsetsBurst();
   };
 
+  const searchSection = input.closest('.search-section');
+  if (searchSection && !searchSection.dataset.searchActivityBound) {
+    searchSection.dataset.searchActivityBound = 'true';
+    searchSection.addEventListener('focusin', () => setSearchActive(true));
+    searchSection.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && searchSection.contains(event.relatedTarget)) return;
+      if (!event.relatedTarget && elements.searchResults.classList.contains('active')) return;
+      hideSearchResults();
+    });
+    searchSection.addEventListener('pointerdown', () => setSearchActive(true));
+  }
+
   if (elements.searchBack && !elements.searchBack.dataset.bound) {
     elements.searchBack.dataset.bound = 'true';
     elements.searchBack.addEventListener('click', () => {
@@ -1625,6 +1651,7 @@ function ensureSearchInputControllerBound() {
       return;
     }
 
+    setSearchActive(true);
     activateMobileSearchOverlay();
     setKeyboardOpenState(true);
 
@@ -1773,22 +1800,11 @@ function ensureSearchInputControllerBound() {
     window._resonateSearchOutsideCloseInit = true;
     document.addEventListener('pointerdown', (e) => {
       try {
-        // Desktop inline: don't auto-close on outside clicks.
-        const isDesktopInline = isDesktopExperience();
-        if (isDesktopInline) return;
-
-        if (!elements.searchResults || !elements.searchResults.classList.contains('active')) return;
+        if (!document.body.classList.contains('search-active')) return;
 
         const target = e.target;
-
-        // Theme toggle should not close overlays (search/favorites).
-        const themeToggle = document.getElementById('theme-toggle');
-        if (themeToggle && target && themeToggle.contains(target)) return;
-
-        const container = document.querySelector('.search-container');
-        if (container && container.contains(target)) return;
-        if (elements.searchResults.contains(target)) return;
-        if (elements.favoritesList && elements.favoritesList.contains(target)) return;
+        const searchSection = input.closest('.search-section');
+        if (searchSection && searchSection.contains(target)) return;
 
         hideSearchResults();
         try {
