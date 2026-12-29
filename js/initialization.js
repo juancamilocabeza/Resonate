@@ -692,9 +692,13 @@ function tryHandleSharedLinkFromUrlString(targetUrlString) {
 
     // Keep the address bar in sync inside the app (best-effort).
     try {
-      if (window.state && window.state.userInteracted) {
+      const userActivation = window.navigator && window.navigator.userActivation;
+      const hasUserActivation = userActivation
+        ? userActivation.hasBeenActive === true
+        : Boolean(window.state && window.state.userInteracted);
+      if (hasUserActivation && window.location.href !== url.href) {
         window.history.pushState({}, '', url);
-      } else {
+      } else if (window.location.href !== url.href) {
         window.history.replaceState({}, '', url);
       }
     } catch {}
@@ -1345,20 +1349,6 @@ async function initializeApp() {
   setupOfflineFunctionality();
 
   // EXPONER FUNCIONES GLOBALES CRÍTICAS (después de setupPWAInstall)
-  let __resonateHistoryEntryAdded = false;
-  const ensureHistoryEntry = () => {
-    if (__resonateHistoryEntryAdded) return;
-    if (!state || !state.userInteracted) return;
-    if (window.history.state && window.history.state.trackId) {
-      __resonateHistoryEntryAdded = true;
-      return;
-    }
-    try {
-      window.history.pushState(null, '', window.location.href);
-      __resonateHistoryEntryAdded = true;
-    } catch {}
-  };
-
   window.addEventListener('popstate', (e) => {
     // Check if search results or favorites are visible
     const searchVisible = window.elements && window.elements.searchResults &&
@@ -1376,19 +1366,14 @@ async function initializeApp() {
         window.hideSearchResults();
       }
       if (favoritesVisible) window.hideFavoritesList();
-      // Keep the user on the current page after closing overlays.
-      if (__resonateHistoryEntryAdded && state && state.userInteracted) {
-        try { window.history.pushState(null, '', window.location.href); } catch {}
-      }
       return;
     }
     // Otherwise allow normal back/exit (lighter behavior for PWA)
   });
 
-  // Add a single history entry only after user interaction.
+  // Mark the session as user-interacted without adding a duplicate history entry.
   const onFirstInteraction = () => {
     try { state.userInteracted = true; } catch {}
-    ensureHistoryEntry();
   };
   document.addEventListener('click', onFirstInteraction, { once: true, passive: true });
   document.addEventListener('keydown', onFirstInteraction, { once: true, passive: true });

@@ -43,8 +43,20 @@
       const albumId = String(track.albumId || track.id || trackId);
       const trackIndex = Number.isInteger(track.trackIndex) ? track.trackIndex : null;
       const routeState = { trackId, albumId, trackIndex };
+      const currentState = window.history.state;
+      const routeStateChanged = !currentState ||
+        currentState.trackId !== trackId ||
+        currentState.albumId !== albumId ||
+        currentState.trackIndex !== trackIndex;
+      const urlChanged = window.location.href !== browserUrl;
 
-      if (!this.isHandlingPopState && window.state && window.state.userInteracted) {
+      if (!routeStateChanged && !urlChanged) return canonicalUrl;
+
+      const userActivation = window.navigator && window.navigator.userActivation;
+      const hasUserActivation = userActivation
+        ? userActivation.hasBeenActive === true
+        : Boolean(window.state && window.state.userInteracted);
+      if (!this.isHandlingPopState && hasUserActivation) {
         window.history.pushState(routeState, trackTitle, browserUrl);
       } else {
         window.history.replaceState(routeState, trackTitle, browserUrl);

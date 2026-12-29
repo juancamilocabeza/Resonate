@@ -222,15 +222,24 @@ test('Main player markup uses semantic music headings, artwork, and time element
 
 test('Canonical routes update the document, browser history, and restore playback on popstate', async () => {
   const historyCalls = [];
+  const location = {
+    href: 'https://resonate.test/',
+    origin: 'https://resonate.test',
+    hostname: 'resonate.test',
+    protocol: 'https:',
+    search: ''
+  };
   const history = {
     state: null,
     pushState(state, title, url) {
       this.state = state;
       historyCalls.push(['push', state, title, url]);
+      location.href = new URL(url, location.href).href;
     },
     replaceState(state, title, url) {
       this.state = state;
       historyCalls.push(['replace', state, title, url]);
+      location.href = new URL(url, location.href).href;
     }
   };
   const head = {
@@ -279,6 +288,7 @@ test('Canonical routes update the document, browser history, and restore playbac
   const { context } = await createSandbox({
     document,
     history,
+    location,
     state,
     async playSharedContent(albumId, trackIndex) {
       restoredTracks.push([albumId, trackIndex]);
@@ -292,6 +302,7 @@ test('Canonical routes update the document, browser history, and restore playbac
     }
   });
   context.addEventListener = (type, listener) => listeners.set(type, listener);
+  context.navigator.userActivation = { hasBeenActive: false };
   await evaluateScript(context, 'js/CanonicalRouteManager.js');
   routeManager = context.CanonicalRouteManager;
 
@@ -306,17 +317,35 @@ test('Canonical routes update the document, browser history, and restore playbac
   });
   assert.equal(historyCalls[0][2], 'Canción Única');
   assert.equal(historyCalls[0][3], 'https://resonate.test/track/cancion-unica');
+  context.CanonicalRouteManager.setCanonicalUrl(state.currentTrack.title);
+  assert.equal(historyCalls.length, 1, 'an unchanged route should not duplicate its history entry');
 
   state.userInteracted = true;
+  state.currentTrack = {
+    ...state.currentTrack,
+    trackId: 'album:track-two.mp3',
+    trackIndex: 3,
+    title: 'Canción Siguiente'
+  };
   context.CanonicalRouteManager.setCanonicalUrl(state.currentTrack.title);
-  assert.equal(historyCalls[1][0], 'push', 'track navigation after user interaction should remain navigable');
+  assert.equal(historyCalls[1][0], 'replace', 'the app flag alone must not authorize a history push');
 
-  const routeState = { trackId: 'album:previous.mp3', albumId: 'previous-album', trackIndex: 1 };
+  context.navigator.userActivation = { hasBeenActive: true };
+  state.currentTrack = {
+    ...state.currentTrack,
+    trackId: 'album:track-three.mp3',
+    trackIndex: 4,
+    title: 'Third Song'
+  };
+  context.CanonicalRouteManager.setCanonicalUrl(state.currentTrack.title);
+  assert.equal(historyCalls[2][0], 'push', 'track navigation after real user activation should remain navigable');
+
+  const routeState = { trackId: 'previous-album', albumId: 'previous-album', trackIndex: 1 };
+  history.state = routeState;
+  location.href = 'https://resonate.test/track/previous-song';
   await listeners.get('popstate')({ state: routeState });
   assert.deepEqual(restoredTracks, [['previous-album', 1]]);
-
-  assert.equal(historyCalls[2][0], 'replace');
-  assert.equal(historyCalls[2][3], 'https://resonate.test/track/previous-song');
+  assert.equal(historyCalls.length, 3, 'restoring a route on popstate must not add or replace a history entry');
 
   await listeners.get('popstate')({ state: { ...routeState, searchOverlay: true } });
   assert.equal(restoredTracks.length, 1);

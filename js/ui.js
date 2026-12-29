@@ -1104,6 +1104,11 @@ function activateSearchOverlay() {
     searchOverlayHistoryEntry = true;
     return;
   }
+  const userActivation = window.navigator && window.navigator.userActivation;
+  const hasUserActivation = userActivation
+    ? userActivation.hasBeenActive === true
+    : Boolean(window.state && window.state.userInteracted);
+  if (!hasUserActivation) return;
   window.history.pushState({ ...state, searchOverlay: true }, '');
   searchOverlayHistoryEntry = true;
 }
@@ -1136,14 +1141,16 @@ if (!window._resonateSearchOverlayHistoryBound) {
       searchOverlayBackPending = false;
       window._resonateSearchOverlayBackPending = false;
       if (document.body.classList.contains('search-active')) {
-        const currentState = window.history.state;
-        const state = currentState && typeof currentState === 'object' ? currentState : {};
-        window.history.pushState({ ...state, searchOverlay: true }, '');
-        searchOverlayHistoryEntry = true;
+        searchOverlayHistoryEntry = false;
+        hideSearchResults({ preserveOverlay: true });
+        deactivateSearchOverlay({ restoreHistory: false });
+        try { elements.searchInput.blur(); } catch {}
       }
       return;
     }
-    if (!searchOverlayHistoryEntry) return;
+    const isMobileSearchOverlay = window.matchMedia('(max-width: 767px)').matches &&
+      document.body.classList.contains('search-active');
+    if (!searchOverlayHistoryEntry && !isMobileSearchOverlay) return;
     searchOverlayHistoryEntry = false;
     hideSearchResults({ preserveOverlay: true });
     deactivateSearchOverlay({ restoreHistory: false });
