@@ -129,8 +129,12 @@ function createHarness (online = true) {
 {
   const harness = createHarness()
   let retries = 0
+  let retryArguments
   harness.context.state.currentTrack = { url: 'https://archive.org/track.mp3', id: 'track' }
-  harness.context.playAudioTrackOptimized = async () => { retries += 1 }
+  harness.context.playAudioTrackOptimized = async (...args) => {
+    retries += 1
+    retryArguments = args
+  }
   harness.context.PlayerStatusViews.showStreamingError({ code: 3 })
   assert.equal(harness.errorMessage.textContent, "This file can't be played. Try another track.")
   assert.equal(harness.errorTitle.textContent, "Can't play this track")
@@ -138,6 +142,9 @@ function createHarness (online = true) {
   harness.errorPrimary.click()
   await Promise.resolve()
   assert.equal(retries, 1)
+  assert.equal(retryArguments[1], 'track')
+  assert.equal(retryArguments[4], true)
+  assert.equal(retryArguments[5].forceReload, true)
   assert.equal(harness.errorView.attributes['aria-live'], 'assertive')
   harness.errorSearchButton.click()
   assert.equal(harness.search.focusCalls, 1)
