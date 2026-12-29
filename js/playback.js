@@ -4713,33 +4713,6 @@ function setupProgressBarInteraction() {
   const onPointerMoveForTooltip = (e) => {
     if (!isDragging && e.pointerType === 'mouse') showTooltip(e);
   };
-  const cleanupPointerEvents = () => {
-    if (dragFrame !== null) {
-      cancelPlaybackFrame(dragFrame);
-      dragFrame = null;
-    }
-    if (progressUpdateFrame !== null) {
-      cancelPlaybackFrame(progressUpdateFrame);
-      progressUpdateFrame = null;
-    }
-    pendingDragClientX = null;
-    pendingSeekTime = null;
-    dragMetrics = null;
-    activePointerId = null;
-    document.removeEventListener('pointermove', drag);
-    document.removeEventListener('pointerup', endDrag);
-    document.removeEventListener('pointercancel', endDrag);
-    window.elements.progressBar.removeEventListener('pointerdown', startDrag);
-    window.elements.progressBar.removeEventListener('click', seekFromClick);
-    window.elements.progressBar.removeEventListener('pointermove', onPointerMoveForTooltip);
-    window.elements.progressBar.removeEventListener('pointerleave', hideTooltip);
-    window.elements.progressBar.classList.remove('dragging');
-    const progressSection = resolveProgressSection();
-    if (progressSection) progressSection.classList.remove('dragging');
-    isDragging = false;
-    state.isSeeking = false;
-  };
-
   window.elements.progressBar.addEventListener('pointermove', onPointerMoveForTooltip);
   window.elements.progressBar.addEventListener('pointerleave', hideTooltip);
   
@@ -4757,7 +4730,6 @@ function setupProgressBarInteraction() {
   document.addEventListener('pointermove', drag, { passive: false });
   document.addEventListener('pointerup', endDrag);
   document.addEventListener('pointercancel', endDrag);
-  window.addEventListener('unload', cleanupPointerEvents, { once: true });
 }
 
 function updateShuffleButton() {

@@ -116,6 +116,9 @@ export class ColorExtractor {
     if (!url) return { ...FALLBACK_COLORS }
     if (colorCache.has(url)) return { ...colorCache.get(url) }
 
+    const parsedUrl = new URL(url, window.location.href)
+    if (parsedUrl.origin !== window.location.origin) return { ...FALLBACK_COLORS }
+
     const image = await loadImage(url)
     const colors = sampleImage(image)
     if (colorCache.size >= 100) {
