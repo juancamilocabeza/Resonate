@@ -6149,6 +6149,14 @@ function updatePlayButtonState() {
   const hasSavedResume = !!(state.savedPlaybackState && state.savedPlaybackState.track && (state.savedPlaybackState.track.url || state.savedPlaybackState.track.id));
   const hasLegacyResume = !!(state.currentTrack && state.currentTrack.url);
   const hasResume = hasSavedResume || hasLegacyResume;
+  const playbackContext = window.playbackManager &&
+    typeof window.playbackManager.getCurrentContext === 'function'
+    ? window.playbackManager.getCurrentContext()
+    : null;
+  const playbackContextData = playbackContext && window.playbackManager.contextData
+    ? window.playbackManager.contextData[playbackContext]
+    : null;
+  const hasPlaybackContext = !!(playbackContextData && Array.isArray(playbackContextData.items) && playbackContextData.items.length);
 
   // If we have neither favorites, search results, nor a resume snapshot, lock the player.
   const shouldLockPlayer = !hasFavorites && !hasSearchResults && !hasResume;
@@ -6213,6 +6221,24 @@ function updatePlayButtonState() {
     // Favorites-only controls should remain disabled when there are no favorites.
     if (elements.playAllFavoritesBtn) elements.playAllFavoritesBtn.disabled = true;
     if (elements.playAllFavoritesBtn) elements.playAllFavoritesBtn.classList.add('disabled');
+  } else if (hasPlaybackContext) {
+    if (elements.playBtn) elements.playBtn.disabled = false;
+    if (elements.prevBtn) elements.prevBtn.disabled = false;
+    if (elements.nextBtn) elements.nextBtn.disabled = false;
+    if (elements.favoriteBtn) elements.favoriteBtn.disabled = false;
+    if (elements.prevBtn) elements.prevBtn.title = 'Previous track';
+    if (elements.nextBtn) elements.nextBtn.title = 'Next track';
+    if (elements.prevBtn) elements.prevBtn.setAttribute('aria-label', 'Previous track');
+    if (elements.nextBtn) elements.nextBtn.setAttribute('aria-label', 'Next track');
+    if (elements.shuffleFavoritesBtn) {
+      elements.shuffleFavoritesBtn.disabled = playbackContextData.items.length < 2;
+      elements.shuffleFavoritesBtn.title = 'Shuffle';
+    }
+    if (elements.playAllFavoritesBtn) {
+      elements.playAllFavoritesBtn.disabled = true;
+      elements.playAllFavoritesBtn.classList.add('disabled');
+    }
+    if (elements.favoritesToggle) elements.favoritesToggle.classList.remove('disabled');
   } else if (hasResume) {
     // Resume snapshot exists: allow Play (and favoriting) even with an empty favorites list.
     if (elements.playBtn) elements.playBtn.disabled = false;
