@@ -357,10 +357,7 @@ test('Re-requesting the loaded track does not restart audio playback', async () 
   );
 
   const sameIdWithDifferentUrl = { ...loadedTrack, url: 'https://archive.org/alternate.mp3' };
-  assert.equal(
-    await context.playAudioTrackOptimized(sameIdWithDifferentUrl, 'loaded-track'),
-    true
-  );
+  assert.equal(context.isSameLoadedPlaybackTrack(sameIdWithDifferentUrl, audio), false);
 
   assert.equal(audio.currentTime, 42);
   assert.equal(audio.paused, false);
@@ -1642,9 +1639,9 @@ test('Previous and next stay enabled when resumed playback has a navigable conte
 
   const elements = {
     playerContent: null,
-    prevBtn: { disabled: true, title: '' },
+    prevBtn: { disabled: true, title: '', setAttribute() {} },
     playBtn: { disabled: true, title: '' },
-    nextBtn: { disabled: true, title: '' },
+    nextBtn: { disabled: true, title: '', setAttribute() {} },
     favoriteBtn: { disabled: true, title: '' },
     shuffleFavoritesBtn: { disabled: true, title: '' },
     playAllFavoritesBtn: null,

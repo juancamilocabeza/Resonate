@@ -185,16 +185,21 @@ await sameTrackScheduler.play({ id: 'same-track', url: 'same-track.mp3' })
 const originalSource = sameTrackScheduler.current.source
 sameTrackContext.currentTime = 7
 await sameTrackScheduler.play({ id: 'same-track', url: 'alternate-source.mp3' })
+const alternateSource = sameTrackScheduler.current.source
+assert.notEqual(alternateSource, originalSource)
+assert.equal(sameTrackScheduler.current.track.url, 'alternate-source.mp3')
 await sameTrackScheduler.play({ id: 'another-id', url: 'same-track.mp3' })
-assert.equal(sameTrackScheduler.current.source, originalSource)
+const originalUrlSource = sameTrackScheduler.current.source
+assert.notEqual(originalUrlSource, alternateSource)
+assert.equal(sameTrackScheduler.current.track.url, 'same-track.mp3')
 assert.equal(sameTrackScheduler.current.offset, 0)
-assert.equal(sameTrackLoads, 1)
+assert.equal(sameTrackLoads, 3)
 await sameTrackScheduler.play(
   { id: 'same-track', url: 'same-track.mp3' },
   { forceReload: true }
 )
-assert.notEqual(sameTrackScheduler.current.source, originalSource)
-assert.equal(sameTrackLoads, 2)
+assert.notEqual(sameTrackScheduler.current.source, originalUrlSource)
+assert.equal(sameTrackLoads, 4)
 sameTrackScheduler.destroy()
 
 const followingCacheRequests = []
