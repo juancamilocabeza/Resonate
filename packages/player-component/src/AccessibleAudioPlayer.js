@@ -49,10 +49,12 @@ function getArtwork (track) {
 
 function isEditableTarget (target) {
   if (!target) return false
-  if (target.isContentEditable) return true
   const tagName = String(target.tagName || '').toLowerCase()
-  if (tagName === 'input') return String(target.type || '').toLowerCase() !== 'range'
-  return tagName === 'textarea' || tagName === 'select'
+  return tagName === 'input' ||
+    tagName === 'textarea' ||
+    tagName === 'select' ||
+    target.isContentEditable ||
+    (typeof target.closest === 'function' && Boolean(target.closest('[contenteditable="true"]')))
 }
 
 class AccessibleAudioPlayer extends Nanocomponent {
@@ -290,7 +292,16 @@ class AccessibleAudioPlayer extends Nanocomponent {
   }
 
   onKeydown (event) {
-    if (!event || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isEditableTarget(event.target)) return
+    const activeElement = this.keyboardTarget && this.keyboardTarget.activeElement
+    if (
+      !event ||
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      isEditableTarget(event.target) ||
+      isEditableTarget(activeElement)
+    ) return
 
     switch (event.code || event.key) {
       case 'Space':

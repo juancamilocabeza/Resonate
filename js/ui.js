@@ -968,17 +968,14 @@ function ensureSearchFiltersHeader() {
   }
 }
 
-function isTypingContext() {
-  try {
-    const el = document.activeElement;
-    if (!el) return false;
-    const tag = String(el.tagName || '').toLowerCase();
-    if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
-    if (el.isContentEditable) return true;
-    return false;
-  } catch {
-    return false;
-  }
+function isEditableTarget(target) {
+  if (!target) return false;
+  const tag = String(target.tagName || '').toUpperCase();
+  return tag === 'INPUT' ||
+    tag === 'TEXTAREA' ||
+    tag === 'SELECT' ||
+    target.isContentEditable ||
+    (typeof target.closest === 'function' && Boolean(target.closest('[contenteditable="true"]')));
 }
 
 function initializeDesktopShortcutsOnce() {
@@ -987,7 +984,12 @@ function initializeDesktopShortcutsOnce() {
 
   document.addEventListener('keydown', (e) => {
     try {
-      if (!e || e.defaultPrevented) return;
+      if (
+        !e ||
+        e.defaultPrevented ||
+        isEditableTarget(e.target) ||
+        isEditableTarget(document.activeElement)
+      ) return;
       const key = String(e.key || '');
       const lowerKey = key.toLowerCase();
       const hasPrimaryMod = !!(e.ctrlKey || e.metaKey);
@@ -1017,9 +1019,6 @@ function initializeDesktopShortcutsOnce() {
         }
         return;
       }
-
-      // Don't steal shortcuts while typing
-      if (isTypingContext()) return;
 
       // '/' focuses search
       if (key === '/') {
@@ -1760,20 +1759,19 @@ function ensureSearchInputControllerBound() {
   input.addEventListener('keydown', (e) => {
     // Handle Escape key to close results
     if (e.key === 'Escape') {
+      e.preventDefault();
       hideSearchResults();
       try { input.blur(); } catch {}
       return;
     }
 
     if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      navigateSearchResults('down');
+      if (navigateSearchResults('down')) e.preventDefault();
       return;
     }
 
     if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      navigateSearchResults('up');
+      if (navigateSearchResults('up')) e.preventDefault();
       return;
     }
 
@@ -3909,11 +3907,11 @@ function performCompleteCleanup({ preserveSearchOverlay = false } = {}) {
 // Keyboard navigation for search results
 function navigateSearchResults(direction) {
   try {
-    if (!elements.searchResults || !elements.searchResults.classList.contains('active')) return;
-    if (!elements.searchResultsList) return;
+    if (!elements.searchResults || !elements.searchResults.classList.contains('active')) return false;
+    if (!elements.searchResultsList) return false;
 
     const options = Array.from(elements.searchResultsList.querySelectorAll('[role="option"]'));
-    if (!options.length) return;
+    if (!options.length) return false;
     const activeId = elements.searchInput.getAttribute('aria-activedescendant');
     const currentIndex = options.findIndex(option => option.id === activeId);
     let nextIndex = currentIndex + (direction === 'down' ? 1 : -1);
@@ -3926,8 +3924,10 @@ function navigateSearchResults(direction) {
     nextOption.setAttribute('aria-selected', 'true');
     elements.searchInput.setAttribute('aria-activedescendant', nextOption.id);
     try { nextOption.scrollIntoView({ block: 'nearest' }); } catch {}
+    return true;
   } catch {
     // ignore
+    return false;
   }
 }
 

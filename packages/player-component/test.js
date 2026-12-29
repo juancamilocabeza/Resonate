@@ -14,6 +14,7 @@ const mediaSession = {
 const emitted = []
 const keyboardListeners = new Map()
 const keyboardTarget = {
+  activeElement: null,
   addEventListener (type, listener) {
     keyboardListeners.set(type, listener)
   },
@@ -132,8 +133,18 @@ assert.equal(press('Space'), true)
 assert.equal(audio.pauseCalls, 2)
 assert.equal(press('Space', { tagName: 'INPUT' }), false)
 const seekbar = { tagName: 'INPUT', type: 'range' }
-assert.equal(press('ArrowRight', seekbar), true)
-assert.equal(audio.currentTime, 41)
+assert.equal(press('ArrowRight', seekbar), false)
+assert.equal(audio.currentTime, 36)
+assert.equal(press('ArrowLeft', { tagName: 'INPUT', type: 'search' }), false)
+const contentEditableParent = { tagName: 'DIV', isContentEditable: true }
+const editableChild = {
+  tagName: 'SPAN',
+  closest: selector => selector === '[contenteditable="true"]' ? contentEditableParent : null
+}
+assert.equal(press('KeyM', editableChild), false)
+keyboardTarget.activeElement = { tagName: 'INPUT', type: 'search' }
+assert.equal(press('KeyM'), false, 'editable activeElement should suppress global shortcuts')
+keyboardTarget.activeElement = null
 assert.equal(press('Space', { tagName: 'BUTTON' }), false)
 assert.ok(emitted.some(event => event.name === 'player:seek' && event.payload.time === 41))
 assert.ok(emitted.some(event => event.name === 'player:volume' && event.payload.volume === 0.6))
