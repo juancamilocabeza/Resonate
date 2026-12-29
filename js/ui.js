@@ -1455,7 +1455,6 @@ function ensureSearchInputControllerBound() {
   const config = window.SEARCH_UI_CONFIG || { closeKeyboardOnSubmit: false, keyboardOpenThresholdPx: 80, suppressKeyboardWhenHistory: false };
   let isCleaning = false;
   let suppressNextFocus = false;
-  let lastSubmit = { query: '', at: 0 };
 
   const isCoarsePointer = (() => {
     try {
@@ -1731,31 +1730,7 @@ function ensureSearchInputControllerBound() {
     }, 50);
   });
 
-  input.addEventListener('search', () => {
-    const q = (input.value || '').trim();
-    if (q === '') {
-      showHistoryPanel();
-      updateSearchClearButton();
-      return;
-    }
-
-    // Native search action (mobile keyboards). Ensure keyboard closes.
-    if (isCoarsePointer || config.closeKeyboardOnSubmit) closeSearchKeyboard();
-
-    // De-dupe if Enter handler already submitted.
-    const now = Date.now();
-    if (lastSubmit.query === q && (now - lastSubmit.at) < 500) {
-      updateSearchClearButton();
-      return;
-    }
-    lastSubmit = { query: q, at: now };
-
-    const keepKeyboard = !(isCoarsePointer || config.closeKeyboardOnSubmit);
-    dispatchSearchWithFastPath(q, { keepKeyboard, addToHistory: true });
-
-    updateSearchClearButton();
-  });
-
+  // Native search events may fire during incremental edits; input handles changes and Enter submits.
   input.addEventListener('keydown', (e) => {
     // Handle Escape key to close results
     if (e.key === 'Escape') {
@@ -1791,7 +1766,6 @@ function ensureSearchInputControllerBound() {
 
       if (state.currentSearchQuery) {
         const queryAtDispatch = state.currentSearchQuery;
-        lastSubmit = { query: queryAtDispatch, at: Date.now() };
 
         if (isCoarsePointer || config.closeKeyboardOnSubmit) closeSearchKeyboard();
         const keepKeyboard = !(isCoarsePointer || config.closeKeyboardOnSubmit);
