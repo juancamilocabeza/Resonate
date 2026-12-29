@@ -55,10 +55,13 @@
 
     async handlePopState(event) {
       const routeState = event && event.state;
+      const isMobileSearchOverlay = window.matchMedia &&
+        window.matchMedia('(max-width: 767px)').matches &&
+        window.document?.body?.classList?.contains('search-active');
       if (
         routeState?.searchOverlay ||
         window._resonateSearchOverlayBackPending ||
-        window.document?.body?.classList?.contains('search-active')
+        isMobileSearchOverlay
       ) {
         window._resonateSearchOverlayBackPending = false;
         return;

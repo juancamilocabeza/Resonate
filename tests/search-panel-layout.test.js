@@ -78,6 +78,8 @@ assert.match(themeCss, /body\.search-active \.main-player-section\s*\{[^}]*trans
 assert.match(themeCss, /body\.search-active \.search-results-list\s*\{[^}]*padding-bottom:\s*calc\(16px \+ env\(safe-area-inset-bottom\)\)/)
 assert.match(themeCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.main-player-section\s*\{[^}]*transition:\s*none/)
 assert.doesNotMatch(themeCss, /body\.search-active \.main-player-section\s*\{[^}]*display:\s*none/s)
+assert.match(source, /searchSection\.addEventListener\('focusin',\s*\(\) => activateSearchOverlay\(\)\)/)
+assert.match(source, /searchSection\.addEventListener\('pointerdown',\s*\(\) => activateSearchOverlay\(\)\)/)
 
 const player = {
   attributes: {},
