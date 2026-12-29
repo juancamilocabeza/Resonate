@@ -8,9 +8,11 @@ const themeCss = await readFile(new URL('../styles/theme.css', import.meta.url),
 const computeInsetsSource = source.match(/function computeOverlayInsets\([\s\S]*?\n}\n/)
 const applyInsetsSource = source.match(/function applyOverlayInsetVars\([\s\S]*?\n}\n/)
 const setSearchInsetsSource = source.match(/function setSearchPanelInsets\([\s\S]*?\n}\n/)
+const setSearchActiveSource = source.match(/function setSearchActiveState\(isActive\) \{[\s\S]*?\n\}/)
 assert.ok(computeInsetsSource, 'computeOverlayInsets should exist in ui.js')
 assert.ok(applyInsetsSource, 'applyOverlayInsetVars should exist in ui.js')
 assert.ok(setSearchInsetsSource, 'setSearchPanelInsets should exist in ui.js')
+assert.ok(setSearchActiveSource, 'setSearchActiveState should exist in ui.js')
 
 const input = {
   getBoundingClientRect: () => ({ bottom: 200 })
@@ -72,6 +74,41 @@ assert.match(html, /id="search-input"[\s\S]*?role="combobox"[\s\S]*?aria-control
 assert.match(html, /id="search-suggestions-listbox"[^>]*role="listbox"/)
 assert.match(themeCss, /\.search-results\.active\s*\{[^}]*background-color:\s*var\(--theme-surface\)/)
 assert.match(themeCss, /body\.search-active \.search-results-list\s*\{[^}]*overflow-y:\s*auto/)
+assert.match(themeCss, /body\.search-active \.main-player-section\s*\{[^}]*transform:\s*translateY\(calc\(100% \+ 24px\)\)[^}]*opacity:\s*0/s)
+assert.match(themeCss, /body\.search-active \.search-results-list\s*\{[^}]*padding-bottom:\s*calc\(16px \+ env\(safe-area-inset-bottom\)\)/)
+assert.match(themeCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.main-player-section\s*\{[^}]*transition:\s*none/)
+assert.doesNotMatch(themeCss, /body\.search-active \.main-player-section\s*\{[^}]*display:\s*none/s)
+
+const player = {
+  attributes: {},
+  setAttribute(name, value) { this.attributes[name] = value },
+  inert: false
+}
+const activeClasses = new Set()
+const activeStateContext = {
+  elements: { mainPlayerSection: player },
+  document: {
+    body: {
+      classList: {
+        toggle(name, enabled) {
+          if (enabled) activeClasses.add(name)
+          else activeClasses.delete(name)
+        }
+      }
+    }
+  }
+}
+vm.createContext(activeStateContext)
+vm.runInContext(`${setSearchActiveSource[0]}\nthis.setSearchActiveState = setSearchActiveState`, activeStateContext)
+activeStateContext.setSearchActiveState(true)
+assert.ok(activeClasses.has('search-active'))
+assert.equal(player.attributes['aria-hidden'], 'true')
+assert.equal(player.inert, true)
+activeStateContext.setSearchActiveState(false)
+assert.ok(!activeClasses.has('search-active'))
+assert.equal(player.attributes['aria-hidden'], 'false')
+assert.equal(player.inert, false)
+assert.doesNotMatch(setSearchActiveSource[0], /audio|playTrack|loadTrack|currentTime|pushState/)
 
 function readThemeTokens(themeName) {
   const selector = themeName === 'night'
