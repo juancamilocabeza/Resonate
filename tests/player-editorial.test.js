@@ -116,8 +116,7 @@ assert.match(css, /\.current-track-info \.creator #creator\s*\{[^}]*font-family:
 assert.match(css, /\.coop-badge\[hidden\]\s*\{\s*display:\s*none;/);
 assert.equal(displayFont.toString('ascii', 0, 4), 'wOF2');
 assert.equal(uiFont.toString('ascii', 0, 4), 'wOF2');
-assert.match(html, /href="\/assets\/fonts\/bodoni-moda-latin\.woff2" as="font"/);
-assert.match(html, /href="\/assets\/fonts\/instrument-sans-latin\.woff2" as="font"/);
+assert.doesNotMatch(html, /rel="preload"[^>]+\/assets\/fonts\/(?:bodoni-moda|instrument-sans)-latin\.woff2/);
 assert.match(serviceWorker, /'\/assets\/fonts\/bodoni-moda-latin\.woff2'/);
 assert.match(serviceWorker, /'\/assets\/fonts\/instrument-sans-latin\.woff2'/);
 assert.match(serviceWorker, /static-v17p14/);
