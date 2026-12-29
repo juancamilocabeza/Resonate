@@ -267,6 +267,7 @@ test('Canonical routes update the document, browser history, and restore playbac
   const restoredTracks = [];
   let routeManager;
   const state = {
+    userInteracted: false,
     currentTrack: {
       trackId: 'album:track-one.mp3',
       id: 'album-id',
@@ -297,7 +298,7 @@ test('Canonical routes update the document, browser history, and restore playbac
   const canonicalUrl = context.CanonicalRouteManager.setCanonicalUrl(state.currentTrack.title);
   assert.equal(canonicalUrl, 'https://www.resonateplayer.com/track/cancion-unica');
   assert.equal(document.querySelector('link[rel="canonical"]').getAttribute('href'), canonicalUrl);
-  assert.equal(historyCalls[0][0], 'push');
+  assert.equal(historyCalls[0][0], 'replace', 'initial route updates must not add history without user interaction');
   assert.deepEqual(JSON.parse(JSON.stringify(historyCalls[0][1])), {
     trackId: 'album:track-one.mp3',
     albumId: 'album-id',
@@ -306,12 +307,16 @@ test('Canonical routes update the document, browser history, and restore playbac
   assert.equal(historyCalls[0][2], 'Canción Única');
   assert.equal(historyCalls[0][3], 'https://resonate.test/track/cancion-unica');
 
+  state.userInteracted = true;
+  context.CanonicalRouteManager.setCanonicalUrl(state.currentTrack.title);
+  assert.equal(historyCalls[1][0], 'push', 'track navigation after user interaction should remain navigable');
+
   const routeState = { trackId: 'album:previous.mp3', albumId: 'previous-album', trackIndex: 1 };
   await listeners.get('popstate')({ state: routeState });
   assert.deepEqual(restoredTracks, [['previous-album', 1]]);
 
-  assert.equal(historyCalls[1][0], 'replace');
-  assert.equal(historyCalls[1][3], 'https://resonate.test/track/previous-song');
+  assert.equal(historyCalls[2][0], 'replace');
+  assert.equal(historyCalls[2][3], 'https://resonate.test/track/previous-song');
 
   await listeners.get('popstate')({ state: { ...routeState, searchOverlay: true } });
   assert.equal(restoredTracks.length, 1);
