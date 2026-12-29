@@ -1630,6 +1630,71 @@ test('The playback manager keeps continuous repeat mode and persists shuffle cha
   assert.equal(state.shuffleFavorites, false);
 });
 
+test('Previous and next stay enabled when resumed playback has a navigable context', async () => {
+  const uiSource = await readFile(new URL('js/ui.js', projectRoot), 'utf8');
+  const updateControls = uiSource.match(/function updatePlayButtonState\(\) \{[\s\S]*?\n\}/)?.[0];
+  assert.ok(updateControls, 'updatePlayButtonState should exist');
+
+  const elements = {
+    playerContent: null,
+    prevBtn: { disabled: true, title: '' },
+    playBtn: { disabled: true, title: '' },
+    nextBtn: { disabled: true, title: '' },
+    favoriteBtn: { disabled: true, title: '' },
+    shuffleFavoritesBtn: { disabled: true, title: '' },
+    playAllFavoritesBtn: null,
+    favoritesToggle: { classList: { remove() {} } }
+  };
+  const state = {
+    favorites: [],
+    searchResults: [],
+    savedPlaybackState: { track: { url: 'https://archive.org/current.mp3' } },
+    currentTrack: { url: 'https://archive.org/current.mp3' },
+    playbackHistory: [],
+    playbackForward: [],
+    playbackQueue: []
+  };
+  const playbackManager = {
+    getCurrentContext: () => 'playlist',
+    contextData: {
+      playlist: {
+        items: [
+          { url: 'https://archive.org/previous.mp3' },
+          { url: 'https://archive.org/current.mp3' },
+          { url: 'https://archive.org/next.mp3' }
+        ]
+      }
+    }
+  };
+
+  vm.runInNewContext(`${updateControls}\nupdatePlayButtonState();`, {
+    state,
+    elements,
+    window: { playbackManager }
+  });
+
+  assert.equal(elements.prevBtn.disabled, false);
+  assert.equal(elements.nextBtn.disabled, false);
+
+  playbackManager.getCurrentContext = () => null;
+  state.playbackHistory = [{ url: 'https://archive.org/previous.mp3' }];
+  vm.runInNewContext(`${updateControls}\nupdatePlayButtonState();`, {
+    state,
+    elements,
+    window: { playbackManager }
+  });
+  assert.equal(elements.prevBtn.disabled, false);
+  assert.equal(elements.nextBtn.disabled, true);
+
+  state.playbackForward = [{ url: 'https://archive.org/next.mp3' }];
+  vm.runInNewContext(`${updateControls}\nupdatePlayButtonState();`, {
+    state,
+    elements,
+    window: { playbackManager }
+  });
+  assert.equal(elements.nextBtn.disabled, false);
+});
+
 test('Track-end and recovery requests share one in-flight transition', async () => {
   const { context } = await createPlayer();
   const controller = context.enhancedPlaybackController;
