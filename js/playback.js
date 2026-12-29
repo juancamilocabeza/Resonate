@@ -2378,12 +2378,11 @@ function isSameLoadedPlaybackTrack(track, audioEl) {
   const loadedUrl = state && (state.currentAudioUrl || currentTrack?.url);
   if (!track || !currentTrack || !audioUrl || !loadedUrl) return false;
 
-  const sameId = track.id != null && currentTrack.id != null &&
-    String(track.id) === String(currentTrack.id);
-  const sameUrl = track.url && currentTrack.url &&
+  const sameUrl = typeof track.url === 'string' && track.url.length > 0 &&
+    typeof currentTrack.url === 'string' && currentTrack.url.length > 0 &&
     normalizePlaybackUrl(track.url) === normalizePlaybackUrl(currentTrack.url);
   const sourceMatches = normalizePlaybackUrl(audioUrl) === normalizePlaybackUrl(loadedUrl);
-  return sourceMatches && (sameId || sameUrl);
+  return sourceMatches && sameUrl;
 }
 
 async function playAudioTrackOptimized(track, identifier, trackIndex = 0, totalTracks = 1, showProgress = true, options = {}) {

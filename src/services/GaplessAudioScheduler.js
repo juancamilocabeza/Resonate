@@ -17,9 +17,7 @@ function normalizeTrackUrl (url) {
 }
 
 function isSameTrack (track, currentTrack) {
-  const sameId = track.id != null && currentTrack.id != null &&
-    String(track.id) === String(currentTrack.id)
-  return sameId || normalizeTrackUrl(track.url) === normalizeTrackUrl(currentTrack.url)
+  return normalizeTrackUrl(track.url) === normalizeTrackUrl(currentTrack.url)
 }
 
 export class GaplessAudioScheduler {
