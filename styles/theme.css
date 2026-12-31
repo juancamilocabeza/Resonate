@@ -697,7 +697,10 @@ body.search-active .search-results-list {
   }
 
   body.search-active .search-clear-btn {
-    flex: 0 0 44px;
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
     width: 44px;
     min-width: 44px;
     height: 44px;
