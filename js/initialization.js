@@ -1307,7 +1307,9 @@ async function initializeApp() {
         return;
       }
 
+      const searchSection = document.querySelector('.search-section');
       const clickedInsideSearch =
+        (searchSection && target && searchSection.contains(target)) ||
         (elements.searchInput && target && elements.searchInput.contains(target)) ||
         (elements.searchResults && target && elements.searchResults.contains(target));
 
