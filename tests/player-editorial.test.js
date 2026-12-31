@@ -66,6 +66,11 @@ assert.doesNotMatch(html, /player-open-btn/);
 assert.doesNotMatch(html, /id="player-expand-btn"/);
 assert.match(html, /id="expanded-player-view"[^>]*role="dialog"/);
 assert.match(playerExperience, /audio\.addEventListener\('play',\s*\(\) => \{\s*open\(\)\s*syncControls\(\)/);
+assert.match(
+  playerExperience,
+  /  open\(\)\n\}\n\nif \(document\.readyState === 'loading'\)/,
+  'Expanded player should open when the app initializes'
+);
 const artFrameStart = html.indexOf('<div class="editorial-art-frame">');
 const artFrameEnd = html.indexOf('</div>\n          <div class="current-track-info">', artFrameStart);
 const trackInfoStart = html.indexOf('<div class="current-track-info">');
