@@ -432,7 +432,7 @@ button {
   display: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 600px) {
   .search-section {
     position: relative;
   }
@@ -470,7 +470,7 @@ body.search-active .search-results-list {
   padding-bottom: calc(16px + env(safe-area-inset-bottom));
 }
 
-@media (max-width: 767px) {
+@media (max-width: 599px) {
   body.search-active .app {
     overflow: hidden;
   }

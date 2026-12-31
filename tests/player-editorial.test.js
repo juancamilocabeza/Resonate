@@ -3,7 +3,7 @@ import { readFile } from 'fs/promises';
 import vm from 'vm';
 
 const root = new URL('../', import.meta.url);
-const [html, css, theme, patch, serviceWorker, ui, playerExperience, playerView, displayFont, uiFont] = await Promise.all([
+const [html, css, theme, patch, serviceWorker, ui, playerExperience, playerView, m3, manifest, displayFont, uiFont] = await Promise.all([
   readFile(new URL('index.html', root), 'utf8'),
   readFile(new URL('css/player-editorial.css', root), 'utf8'),
   readFile(new URL('styles/theme.css', root), 'utf8'),
@@ -12,6 +12,8 @@ const [html, css, theme, patch, serviceWorker, ui, playerExperience, playerView,
   readFile(new URL('js/ui.js', root), 'utf8'),
   readFile(new URL('js/PlayerExperience.js', root), 'utf8'),
   readFile(new URL('css/player-view.css', root), 'utf8'),
+  readFile(new URL('css/m3-expressive.css', root), 'utf8'),
+  readFile(new URL('manifest.json', root), 'utf8'),
   readFile(new URL('assets/fonts/bodoni-moda-latin.woff2', root)),
   readFile(new URL('assets/fonts/instrument-sans-latin.woff2', root))
 ]);
@@ -84,14 +86,46 @@ for (const control of ['shuffle-favorites-btn', 'prev-btn', 'play-btn', 'next-bt
   assert.match(html, new RegExp(`id="${control}"`), `Mobile player should include ${control}`);
 }
 assert.match(playerView, /\.app \.main-player-section\s*\{\s*display:\s*none !important;/);
-assert.match(playerView, /--player-view-bg:\s*#121316;/);
-assert.match(playerView, /--player-view-surface:\s*#1a1c23;/);
-assert.match(playerView, /--player-view-text:\s*#f0f2f5;/);
-assert.match(playerView, /--player-view-muted:\s*#9aa0ac;/);
-assert.match(playerView, /--player-view-accent:\s*#2bb6a3;/);
+assert.match(playerView, /--player-view-bg:\s*var\(--md-sys-color-surface,\s*#121316\);/);
+assert.match(playerView, /--player-view-surface:\s*var\(--md-sys-color-surface-container,\s*#1a1c23\);/);
+assert.match(playerView, /--player-view-text:\s*var\(--md-sys-color-on-surface,\s*#f0f2f5\);/);
+assert.match(playerView, /--player-view-muted:\s*var\(--md-sys-color-on-surface-variant,\s*#9aa0ac\);/);
+assert.match(playerView, /--player-view-accent:\s*var\(--md-sys-color-primary,\s*#2bb6a3\);/);
 assert.match(playerView, /grid-template-columns:\s*minmax\(0, 1\.08fr\) minmax\(280px, 0\.92fr\)/);
-assert.match(playerView, /@media \(max-width:\s*680px\)/);
-assert.doesNotMatch(playerView, /--theme-|data-theme/);
+assert.match(playerView, /@media \(max-width:\s*599px\)/);
+assert.match(m3, /@media \(min-width:\s*600px\) and \(max-width:\s*839px\)/);
+assert.match(m3, /@media \(min-width:\s*840px\)/);
+assert.match(theme, /@media \(min-width:\s*600px\)\s*\{[\s\S]*?\.search-section\s*\{[\s\S]*?position:\s*relative/);
+assert.match(theme, /@media \(max-width:\s*599px\)\s*\{[\s\S]*?body\.search-active \.search-section,\s*body\.search-closing \.search-section\s*\{[^}]*position:\s*fixed/);
+assert.match(m3, /--md-touch-target-min:\s*48px;/);
+assert.match(m3, /--md-sys-shape-corner-extra-extra-large:\s*48px;/);
+assert.match(m3, /--md-sys-typescale-display-large-size:/);
+assert.match(m3, /--md-sys-typescale-headline-small-size:/);
+assert.match(m3, /--md-sys-typescale-title-medium-size:/);
+assert.match(m3, /--md-sys-typescale-body-small-size:/);
+assert.match(m3, /--md-sys-typescale-label-large-size:/);
+assert.match(m3, /--md-sys-typescale-title-large-emphasized-weight:\s*600;/);
+assert.match(m3, /\.expanded-player__controls button[\s\S]*?min-height:\s*var\(--md-touch-target-min\)/);
+assert.match(m3, /@media \(prefers-reduced-motion:\s*reduce\)/);
+assert.match(m3, /--md-sys-color-surface-dim:/);
+assert.match(m3, /--md-sys-color-surface-container-highest:/);
+assert.match(m3, /--md-sys-color-primary-container:/);
+assert.match(m3, /--md-sys-color-secondary-container:/);
+assert.match(m3, /--md-sys-color-tertiary:/);
+assert.match(m3, /--md-sys-color-error:/);
+const expectedM3Contrast = {
+  night: { surface: '#121316', variant: '#c1c5cf', outline: '#9196a0', primary: '#2bb6a3', onPrimary: '#06201c', highest: '#373a44' },
+  day: { surface: '#f8f9fa', variant: '#454b56', outline: '#777d87', primary: '#0b7567', onPrimary: '#ffffff', highest: '#dfe3ea' },
+  eco: { surface: '#000000', variant: '#00ff88', outline: '#00c76b', primary: '#00ff88', onPrimary: '#000000', highest: '#222222' }
+};
+for (const [themeName, colors] of Object.entries(expectedM3Contrast)) {
+  assert.ok(contrastRatio(colors.variant, colors.highest) >= 4.5, `${themeName} variant text should meet WCAG AA`);
+  assert.ok(contrastRatio(colors.outline, colors.highest) >= 3, `${themeName} outline should meet WCAG non-text contrast`);
+  assert.ok(contrastRatio(colors.primary, colors.onPrimary) >= 4.5, `${themeName} primary control text should meet WCAG AA`);
+}
+assert.match(manifest, /"display":\s*"standalone"/);
+assert.match(manifest, /"theme_color":\s*"#121316"/);
+assert.match(manifest, /"background_color":\s*"#121316"/);
 assert.doesNotMatch(theme, /\.main-player-section|\.expanded-player/);
 assert.match(patch, /view-transition-name:\s*search-results-panel/);
 assert.match(patch, /view-transition-name:\s*library-panel/);
@@ -148,9 +182,12 @@ assert.equal(uiFont.toString('ascii', 0, 4), 'wOF2');
 assert.doesNotMatch(html, /rel="preload"[^>]+\/assets\/fonts\/(?:bodoni-moda|instrument-sans)-latin\.woff2/);
 assert.match(serviceWorker, /'\/assets\/fonts\/bodoni-moda-latin\.woff2'/);
 assert.match(serviceWorker, /'\/assets\/fonts\/instrument-sans-latin\.woff2'/);
-assert.match(serviceWorker, /static-v17p17/);
+assert.match(serviceWorker, /static-v17p18/);
+assert.match(serviceWorker, /'\/css\/m3-expressive\.css'/);
+assert.match(html, /href="\/css\/m3-expressive\.css"/);
 for (const playerAsset of [
   '/css/player-view.css',
+  '/css/m3-expressive.css',
   '/js/PlayerExperience.js',
   '/js/AudioVisualizer.js',
   '/js/QueueList.js'
