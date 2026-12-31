@@ -1081,7 +1081,7 @@ function setSearchActiveState(isActive) {
 
 function activateSearchOverlay() {
   setSearchActiveState(true);
-  if (!window.matchMedia('(max-width: 767px)').matches) return;
+  if (!window.matchMedia('(max-width: 599px)').matches) return;
   if (searchOverlayCloseTimer) {
     clearTimeout(searchOverlayCloseTimer);
     searchOverlayCloseTimer = null;
@@ -1108,7 +1108,7 @@ function activateSearchOverlay() {
 function deactivateSearchOverlay({ restoreHistory = true } = {}) {
   const wasActive = document.body.classList.contains('search-active');
   setSearchActiveState(false);
-  if (wasActive && window.matchMedia('(max-width: 767px)').matches) {
+  if (wasActive && window.matchMedia('(max-width: 599px)').matches) {
     document.body.classList.add('search-closing');
     if (searchOverlayCloseTimer) clearTimeout(searchOverlayCloseTimer);
     searchOverlayCloseTimer = setTimeout(() => {
@@ -1140,7 +1140,7 @@ if (!window._resonateSearchOverlayHistoryBound) {
       }
       return;
     }
-    const isMobileSearchOverlay = window.matchMedia('(max-width: 767px)').matches &&
+    const isMobileSearchOverlay = window.matchMedia('(max-width: 599px)').matches &&
       document.body.classList.contains('search-active');
     if (!searchOverlayHistoryEntry && !isMobileSearchOverlay) return;
     searchOverlayHistoryEntry = false;

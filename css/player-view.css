@@ -6,7 +6,7 @@
   --persistent-player-height: 160px;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 599px) {
   body.search-active .main-player-section {
     position: fixed;
     z-index: 121;
@@ -110,18 +110,18 @@
   }
 
   body.search-active .main-player-section .controls button:not(.play-btn):not(.play-btn-favorite) {
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
-    min-height: 40px;
-  }
-
-  body.search-active .main-player-section .controls .play-btn,
-  body.search-active .main-player-section .controls .play-btn-favorite {
     width: 48px;
     height: 48px;
     min-width: 48px;
     min-height: 48px;
+  }
+
+  body.search-active .main-player-section .controls .play-btn,
+  body.search-active .main-player-section .controls .play-btn-favorite {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    min-height: 56px;
   }
 
   body.search-active .main-player-section .player-status-view {
@@ -130,7 +130,7 @@
   }
 }
 
-@media (max-width: 767px) and (max-height: 480px) {
+@media (max-width: 599px) and (max-height: 480px) {
   :root {
     --persistent-player-height: 144px;
   }

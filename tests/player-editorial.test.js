@@ -80,7 +80,13 @@ assert.doesNotMatch(playerView, /\.app \.main-player-section\s*\{\s*display:\s*n
 assert.match(playerView, /--persistent-player-height:\s*160px;/);
 assert.match(playerView, /body\.search-active \.main-player-section\s*\{[^}]*position:\s*fixed;[^}]*z-index:\s*121;/);
 assert.match(playerView, /body\.search-active \.main-player-section \.editorial-art-frame,[\s\S]*?#description-container,[\s\S]*?\.coop-badge\s*\{[^}]*display:\s*none;/);
-assert.match(theme, /body\.search-active \.search-section,[\s\S]*?bottom:\s*calc\(var\(--persistent-player-height,\s*160px\)\s*\+\s*var\(--vv-bottom-inset,\s*0px\)\s*\+\s*8px\);/)
+assert.match(playerView, /@media \(max-width:\s*599px\)/);
+assert.match(playerView, /controls button:not\(\.play-btn\):not\(\.play-btn-favorite\)\s*\{[^}]*min-width:\s*48px;[^}]*min-height:\s*48px;/);
+assert.match(playerView, /controls \.play-btn,[\s\S]*?min-width:\s*56px;[\s\S]*?min-height:\s*56px;/);
+assert.match(theme, /@media \(min-width:\s*600px\)\s*\{[\s\S]*?\.search-section\s*\{[\s\S]*?position:\s*relative/);
+assert.match(theme, /@media \(max-width:\s*599px\)\s*\{[\s\S]*?body\.search-active \.search-section,[\s\S]*?position:\s*fixed/);
+assert.match(theme, /body\.search-active \.search-section,[\s\S]*?bottom:\s*calc\(var\(--persistent-player-height,\s*160px\)\s*\+\s*var\(--vv-bottom-inset,\s*0px\)\s*\+\s*8px\);/);
+assert.match(ui, /window\.matchMedia\('\(max-width: 599px\)'\)/);
 assert.doesNotMatch(theme, /\.main-player-section|\.expanded-player/);
 assert.match(patch, /view-transition-name:\s*search-results-panel/);
 assert.match(patch, /view-transition-name:\s*library-panel/);
