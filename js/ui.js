@@ -1077,19 +1077,11 @@ let searchOverlayBackPending = false;
 function setSearchActiveState(isActive) {
   const active = Boolean(isActive);
   document.body.classList.toggle('search-active', active);
-  const player = elements.mainPlayerSection || document.querySelector('.main-player-section');
-  if (!player) return;
-  const focusedElement = document.activeElement;
-  if (active && focusedElement && player.contains(focusedElement)) {
-    focusedElement.blur();
-  }
-  player.setAttribute('aria-hidden', String(active));
-  player.inert = active;
 }
 
 function activateSearchOverlay() {
   setSearchActiveState(true);
-  if (!window.matchMedia('(max-width: 767px)').matches) return;
+  if (!window.matchMedia('(max-width: 599px)').matches) return;
   if (searchOverlayCloseTimer) {
     clearTimeout(searchOverlayCloseTimer);
     searchOverlayCloseTimer = null;
@@ -1116,7 +1108,7 @@ function activateSearchOverlay() {
 function deactivateSearchOverlay({ restoreHistory = true } = {}) {
   const wasActive = document.body.classList.contains('search-active');
   setSearchActiveState(false);
-  if (wasActive && window.matchMedia('(max-width: 767px)').matches) {
+  if (wasActive && window.matchMedia('(max-width: 599px)').matches) {
     document.body.classList.add('search-closing');
     if (searchOverlayCloseTimer) clearTimeout(searchOverlayCloseTimer);
     searchOverlayCloseTimer = setTimeout(() => {
@@ -1148,7 +1140,7 @@ if (!window._resonateSearchOverlayHistoryBound) {
       }
       return;
     }
-    const isMobileSearchOverlay = window.matchMedia('(max-width: 767px)').matches &&
+    const isMobileSearchOverlay = window.matchMedia('(max-width: 599px)').matches &&
       document.body.classList.contains('search-active');
     if (!searchOverlayHistoryEntry && !isMobileSearchOverlay) return;
     searchOverlayHistoryEntry = false;

@@ -224,6 +224,17 @@
     const initialTheme = getSavedTheme() ?? getThemeByTime();
     applyTheme(initialTheme);
 
+    const appHeader = document.getElementById('app-header');
+    if (appHeader) {
+      document.addEventListener('scroll', function(event) {
+        const target = event.target;
+        const scrollTop = target && typeof target.scrollTop === 'number'
+          ? target.scrollTop
+          : window.scrollY;
+        appHeader.classList.toggle('is-scrolled', scrollTop > 0);
+      }, { capture: true, passive: true });
+    }
+
     if (themeToggleEl) {
       themeToggleEl.addEventListener('click', cycleTheme);
     }

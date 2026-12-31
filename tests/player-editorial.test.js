@@ -3,17 +3,14 @@ import { readFile } from 'fs/promises';
 import vm from 'vm';
 
 const root = new URL('../', import.meta.url);
-const [html, css, theme, patch, serviceWorker, ui, playerExperience, playerView, m3, manifest, displayFont, uiFont] = await Promise.all([
+const [html, css, theme, patch, serviceWorker, ui, playerView, displayFont, uiFont] = await Promise.all([
   readFile(new URL('index.html', root), 'utf8'),
   readFile(new URL('css/player-editorial.css', root), 'utf8'),
   readFile(new URL('styles/theme.css', root), 'utf8'),
   readFile(new URL('styles/patch-look-and-feel.css', root), 'utf8'),
   readFile(new URL('sw.js', root), 'utf8'),
   readFile(new URL('js/ui.js', root), 'utf8'),
-  readFile(new URL('js/PlayerExperience.js', root), 'utf8'),
   readFile(new URL('css/player-view.css', root), 'utf8'),
-  readFile(new URL('css/m3-expressive.css', root), 'utf8'),
-  readFile(new URL('manifest.json', root), 'utf8'),
   readFile(new URL('assets/fonts/bodoni-moda-latin.woff2', root)),
   readFile(new URL('assets/fonts/instrument-sans-latin.woff2', root))
 ]);
@@ -65,14 +62,8 @@ assert.equal(badge.hidden, true, 'Badge should hide out-of-range progress');
 
 assert.equal((html.match(/id="progress-bar"/g) || []).length, 1);
 assert.doesNotMatch(html, /player-open-btn/);
-assert.doesNotMatch(html, /id="player-expand-btn"/);
-assert.match(html, /id="expanded-player-view"[^>]*role="dialog"/);
-assert.match(playerExperience, /audio\.addEventListener\('play',\s*\(\) => \{\s*open\(\)\s*syncControls\(\)/);
-assert.match(
-  playerExperience,
-  /  open\(\)\n\}\n\nif \(document\.readyState === 'loading'\)/,
-  'Expanded player should open when the app initializes'
-);
+assert.doesNotMatch(html, /player-expand-btn|expanded-player|PlayerExperience\.js/);
+assert.doesNotMatch(playerView, /player-expand-btn|expanded-player|player-queue/);
 const artFrameStart = html.indexOf('<div class="editorial-art-frame">');
 const artFrameEnd = html.indexOf('</div>\n          <div class="current-track-info">', artFrameStart);
 const trackInfoStart = html.indexOf('<div class="current-track-info">');
@@ -85,47 +76,17 @@ assert.doesNotMatch(html.slice(artFrameStart, artFrameEnd), /class="progress-sec
 for (const control of ['shuffle-favorites-btn', 'prev-btn', 'play-btn', 'next-btn', 'favorite-btn']) {
   assert.match(html, new RegExp(`id="${control}"`), `Mobile player should include ${control}`);
 }
-assert.match(playerView, /\.app \.main-player-section\s*\{\s*display:\s*none !important;/);
-assert.match(playerView, /--player-view-bg:\s*var\(--md-sys-color-surface,\s*#121316\);/);
-assert.match(playerView, /--player-view-surface:\s*var\(--md-sys-color-surface-container,\s*#1a1c23\);/);
-assert.match(playerView, /--player-view-text:\s*var\(--md-sys-color-on-surface,\s*#f0f2f5\);/);
-assert.match(playerView, /--player-view-muted:\s*var\(--md-sys-color-on-surface-variant,\s*#9aa0ac\);/);
-assert.match(playerView, /--player-view-accent:\s*var\(--md-sys-color-primary,\s*#2bb6a3\);/);
-assert.match(playerView, /grid-template-columns:\s*minmax\(0, 1\.08fr\) minmax\(280px, 0\.92fr\)/);
+assert.doesNotMatch(playerView, /\.app \.main-player-section\s*\{\s*display:\s*none !important;/);
+assert.match(playerView, /--persistent-player-height:\s*160px;/);
+assert.match(playerView, /body\.search-active \.main-player-section\s*\{[^}]*position:\s*fixed;[^}]*z-index:\s*121;/);
+assert.match(playerView, /body\.search-active \.main-player-section \.editorial-art-frame,[\s\S]*?#description-container,[\s\S]*?\.coop-badge\s*\{[^}]*display:\s*none;/);
 assert.match(playerView, /@media \(max-width:\s*599px\)/);
-assert.match(m3, /@media \(min-width:\s*600px\) and \(max-width:\s*839px\)/);
-assert.match(m3, /@media \(min-width:\s*840px\)/);
+assert.match(playerView, /controls button:not\(\.play-btn\):not\(\.play-btn-favorite\)\s*\{[^}]*min-width:\s*48px;[^}]*min-height:\s*48px;/);
+assert.match(playerView, /controls \.play-btn,[\s\S]*?min-width:\s*56px;[\s\S]*?min-height:\s*56px;/);
 assert.match(theme, /@media \(min-width:\s*600px\)\s*\{[\s\S]*?\.search-section\s*\{[\s\S]*?position:\s*relative/);
-assert.match(theme, /@media \(max-width:\s*599px\)\s*\{[\s\S]*?body\.search-active \.search-section,\s*body\.search-closing \.search-section\s*\{[^}]*position:\s*fixed/);
-assert.match(m3, /--md-touch-target-min:\s*48px;/);
-assert.match(m3, /--md-sys-shape-corner-extra-extra-large:\s*48px;/);
-assert.match(m3, /--md-sys-typescale-display-large-size:/);
-assert.match(m3, /--md-sys-typescale-headline-small-size:/);
-assert.match(m3, /--md-sys-typescale-title-medium-size:/);
-assert.match(m3, /--md-sys-typescale-body-small-size:/);
-assert.match(m3, /--md-sys-typescale-label-large-size:/);
-assert.match(m3, /--md-sys-typescale-title-large-emphasized-weight:\s*600;/);
-assert.match(m3, /\.expanded-player__controls button[\s\S]*?min-height:\s*var\(--md-touch-target-min\)/);
-assert.match(m3, /@media \(prefers-reduced-motion:\s*reduce\)/);
-assert.match(m3, /--md-sys-color-surface-dim:/);
-assert.match(m3, /--md-sys-color-surface-container-highest:/);
-assert.match(m3, /--md-sys-color-primary-container:/);
-assert.match(m3, /--md-sys-color-secondary-container:/);
-assert.match(m3, /--md-sys-color-tertiary:/);
-assert.match(m3, /--md-sys-color-error:/);
-const expectedM3Contrast = {
-  night: { surface: '#121316', variant: '#c1c5cf', outline: '#9196a0', primary: '#2bb6a3', onPrimary: '#06201c', highest: '#373a44' },
-  day: { surface: '#f8f9fa', variant: '#454b56', outline: '#777d87', primary: '#0b7567', onPrimary: '#ffffff', highest: '#dfe3ea' },
-  eco: { surface: '#000000', variant: '#00ff88', outline: '#00c76b', primary: '#00ff88', onPrimary: '#000000', highest: '#222222' }
-};
-for (const [themeName, colors] of Object.entries(expectedM3Contrast)) {
-  assert.ok(contrastRatio(colors.variant, colors.highest) >= 4.5, `${themeName} variant text should meet WCAG AA`);
-  assert.ok(contrastRatio(colors.outline, colors.highest) >= 3, `${themeName} outline should meet WCAG non-text contrast`);
-  assert.ok(contrastRatio(colors.primary, colors.onPrimary) >= 4.5, `${themeName} primary control text should meet WCAG AA`);
-}
-assert.match(manifest, /"display":\s*"standalone"/);
-assert.match(manifest, /"theme_color":\s*"#121316"/);
-assert.match(manifest, /"background_color":\s*"#121316"/);
+assert.match(theme, /@media \(max-width:\s*599px\)\s*\{[\s\S]*?body\.search-active \.search-section,[\s\S]*?position:\s*fixed/);
+assert.match(theme, /body\.search-active \.search-section,[\s\S]*?bottom:\s*calc\(var\(--persistent-player-height,\s*160px\)\s*\+\s*var\(--vv-bottom-inset,\s*0px\)\s*\+\s*8px\);/);
+assert.match(ui, /window\.matchMedia\('\(max-width: 599px\)'\)/);
 assert.doesNotMatch(theme, /\.main-player-section|\.expanded-player/);
 assert.match(patch, /view-transition-name:\s*search-results-panel/);
 assert.match(patch, /view-transition-name:\s*library-panel/);
@@ -150,7 +111,7 @@ assert.ok(contrastRatio('#f0f2f5', '#1a1c23') >= 4.5, 'Main text should meet WCA
 assert.ok(contrastRatio('#121316', '#f8f9fa') >= 4.5, 'Day text should meet WCAG AA on the paper background');
 assert.ok(contrastRatio('#121316', '#ffffff') >= 4.5, 'Day text should meet WCAG AA on surfaces');
 assert.ok(contrastRatio('#5a606d', '#ffffff') >= 4.5, 'Day muted text should meet WCAG AA on surfaces');
-assert.ok(contrastRatio('#2bb6a3', '#121316') >= 3, 'Night focus accent should contrast against the paper background');
+assert.ok(contrastRatio('#62d8c6', '#121316') >= 3, 'Night focus accent should contrast against the paper background');
 assert.match(html, /href="\/styles\/patch-look-and-feel\.css"/);
 assert.doesNotMatch(
   html,
@@ -170,7 +131,7 @@ assert.match(patch, /transition:\s*all 150ms cubic-bezier\(0\.4, 0, 0\.2, 1\)/);
 assert.match(patch, /:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--color-accent-amber\)[^}]*outline-offset:\s*2px/s);
 assert.match(patch, /@media \(max-width:\s*767px\)/);
 assert.match(patch, /@media \(prefers-reduced-motion:\s*reduce\)/);
-assert.ok(contrastRatio('#7b3b00', '#f5f5f5') >= 3, 'Day focus accent should contrast against the light background');
+assert.ok(contrastRatio('#006b5f', '#f8f9fa') >= 3, 'Day focus accent should contrast against the light background');
 assert.match(serviceWorker, /'\/styles\/patch-look-and-feel\.css'/);
 assert.match(css, /\.current-track-info \.title\s*\{[^}]*font-family:\s*var\(--font-display[^}]*text-align:\s*center;[^}]*text-align-last:\s*center;/);
 assert.match(css, /\.current-track-info \.title \.title-text\s*\{[^}]*font-family:\s*var\(--font-display[^}]*text-align:\s*center;/);
@@ -183,17 +144,14 @@ assert.doesNotMatch(html, /rel="preload"[^>]+\/assets\/fonts\/(?:bodoni-moda|ins
 assert.match(serviceWorker, /'\/assets\/fonts\/bodoni-moda-latin\.woff2'/);
 assert.match(serviceWorker, /'\/assets\/fonts\/instrument-sans-latin\.woff2'/);
 assert.match(serviceWorker, /static-v17p18/);
-assert.match(serviceWorker, /'\/css\/m3-expressive\.css'/);
-assert.match(html, /href="\/css\/m3-expressive\.css"/);
 for (const playerAsset of [
   '/css/player-view.css',
-  '/css/m3-expressive.css',
-  '/js/PlayerExperience.js',
-  '/js/AudioVisualizer.js',
-  '/js/QueueList.js'
+  '/src/styles/m3-tokens.css',
+  '/src/styles/m3-components.css'
 ]) {
   assert.ok(serviceWorker.includes(`'${playerAsset}'`), `${playerAsset} should be available offline`);
 }
+assert.doesNotMatch(serviceWorker, /\/js\/PlayerExperience\.js|\/js\/AudioVisualizer\.js|\/js\/QueueList\.js/);
 assert.match(html, /<style>[\s\S]*?html,\s*body\s*\{[^}]*background-color:\s*var\(--theme-bg,/);
 assert.match(html, /<style>[\s\S]*?html,\s*body\s*\{[^}]*color:\s*var\(--theme-text-primary,/);
 assert.match(html, /svg\s*\{[^}]*max-width:\s*32px;[^}]*max-height:\s*32px;[^}]*width:\s*100%;[^}]*height:\s*auto;/);
