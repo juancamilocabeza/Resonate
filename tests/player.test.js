@@ -212,7 +212,7 @@ test('Main player markup uses semantic music headings, artwork, and time element
   assert.match(html, /<h1\b[^>]*id="title"[^>]*itemprop="name"/);
   assert.match(html, /<h2\b[^>]*itemprop="byArtist"/);
   assert.match(html, /<figure\b[^>]*class="art"[^>]*id="art"/);
-  assert.match(html, /<img\b[^>]*alt="Album cover"[^>]*loading="eager"[^>]*fetchpriority="high"/);
+  assert.match(html, /<img\b[^>]*alt=""[^>]*loading="eager"[^>]*fetchpriority="high"/);
   assert.match(html, /<time\b[^>]*id="current-time"[^>]*datetime="PT0S"/);
   assert.match(html, /<time\b[^>]*id="total-time"[^>]*datetime="PT0S"/);
   const playerArticle = html.match(/<article class="player-content"[\s\S]*?<\/article>/)?.[0] || '';

@@ -229,3 +229,67 @@ body.search-active .search-results-header {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Accessibility foundations: scalable text, unambiguous targets, and focus. */
+#app {
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+#app :is(button, a, input, select, textarea, [role="button"], [role="slider"]) {
+  min-width: var(--md-touch-target-min);
+  min-height: var(--md-touch-target-min);
+}
+
+#app :is(.header-controls, .controls, .search-results-controls, .sheet-content,
+  .player-queue__actions, .card-actions) {
+  gap: max(8px, var(--md-sys-spacing-2));
+}
+
+#app :is(.card-btn, .history-remove, .search-option-btn,
+  .player-queue__move, .playlist-card__action) {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+}
+
+#app :is(.card-creator, .card-subtitle, .result-meta, .result-meta-status,
+  .chip, .current-time, .total-time, .player-queue__artist,
+  .archive-banner-subtitle, .archive-banner-cache-count) {
+  font-size: var(--md-sys-typescale-body-small);
+  line-height: 1.4;
+}
+
+#app :where(p, small, label, figcaption, button, a) {
+  font-size: max(var(--md-sys-typescale-body-small), 1em);
+}
+
+#app :is(.card-title, .player-queue__title) {
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+#app :is(.shuffle-favorites-btn, .additional-btn, .favorite-btn,
+  .card-btn.favorite, .card-btn.resonte, .track-favorite).active {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+#app :is(button, [role="button"], [role="slider"], input, select, textarea):focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+#app [aria-disabled="true"],
+#app :disabled {
+  cursor: not-allowed;
+  opacity: 0.68;
+}
+
+@media (max-width: 420px), (prefers-reduced-motion: reduce) {
+  #app :is(.header-controls, .controls) {
+    flex-wrap: wrap;
+  }
+}

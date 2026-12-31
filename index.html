@@ -165,7 +165,7 @@
                 role="combobox"
                 aria-expanded="false"
                 aria-controls="search-suggestions-listbox"
-                aria-autocomplete="none"
+                aria-autocomplete="list"
                 autocomplete="off"
                 autocapitalize="none"
                 autocorrect="off"
@@ -290,7 +290,7 @@
           <div class="editorial-art-frame">
             <figure class="art" id="art">
               <span class="hint"></span>
-              <img alt="Album cover" itemprop="image" loading="eager" fetchpriority="high" hidden>
+              <img alt="" itemprop="image" loading="eager" fetchpriority="high" hidden>
             </figure>
           </div>
           <div class="current-track-info">
@@ -301,7 +301,7 @@
               <span id="creator" itemprop="name"></span>
             </h2>
             <div id="description-container">
-              <span id="player-menu-btn" class="icon-control player-menu-btn" role="button" tabindex="0"
+              <button id="player-menu-btn" class="icon-control player-menu-btn" type="button"
                     aria-label="More track options" aria-expanded="false"
                     aria-controls="player-options-sheet"
                     data-sheet-target="player-options-sheet">
@@ -312,7 +312,7 @@
                     <circle cx="18" cy="12" r="1.75" fill="currentColor" stroke="none"></circle>
                   </svg>
                 </span>
-              </span>
+              </button>
             </div>
             <aside class="coop-badge" aria-label="Stream-to-own purchase progress" hidden>
               <div class="coop-badge__copy">
@@ -343,7 +343,7 @@
             </div>
           </div>
           <div class="controls">
-            <button id="shuffle-favorites-btn" class="shuffle-favorites-btn" aria-label="Shuffle" title="Shuffle">
+            <button id="shuffle-favorites-btn" class="shuffle-favorites-btn" type="button" aria-label="Enable shuffle playback" aria-pressed="false" title="Enable shuffle playback">
               <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                 <path d="M16 3h5v5"/>
                 <path d="M4 20L21 3"/>
@@ -351,16 +351,16 @@
                 <path d="M15 15l6 6"/>
               </svg>
             </button>
-            <button id="prev-btn" class="prev-btn" aria-label="Previous track">
+            <button id="prev-btn" class="prev-btn" type="button" aria-label="Previous track">
               <svg class="control-icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" focusable="false">
                 <polygon points="19,20 9,12 19,4"/>
                 <rect x="5" y="4" width="2.5" height="16" rx="1"/>
               </svg>
             </button>
-            <button id="play-btn" class="play-btn" aria-label="Play" data-state="play">
+            <button id="play-btn" class="play-btn" type="button" aria-label="Play" data-state="play">
               <span class="transport-icon" aria-hidden="true"></span>
             </button>
-            <button id="next-btn" class="next-btn" aria-label="Next track">
+            <button id="next-btn" class="next-btn" type="button" aria-label="Next track">
               <svg class="control-icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" focusable="false">
                 <polygon points="5,4 15,12 5,20"/>
                 <rect x="16.5" y="4" width="2.5" height="16" rx="1"/>

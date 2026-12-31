@@ -75,7 +75,8 @@ export class QueueList {
       actions.className = 'player-queue__actions'
       actions.append(
         this.createMoveButton('up', index, 'Move track up'),
-        this.createMoveButton('down', index, 'Move track down')
+        this.createMoveButton('down', index, 'Move track down'),
+        this.createRemoveButton(index)
       )
 
       item.append(position, metadata, actions)
@@ -95,7 +96,24 @@ export class QueueList {
     return button
   }
 
+  createRemoveButton (index) {
+    const button = document.createElement('button')
+    button.className = 'player-queue__move player-queue__remove'
+    button.type = 'button'
+    button.dataset.queueRemove = 'true'
+    button.dataset.queueIndex = String(index)
+    button.setAttribute('aria-label', `Remove ${this.getTrackLabel(this.getQueue()[index]).title} from queue`)
+    button.textContent = '×'
+    return button
+  }
+
   handleClick (event) {
+    const removeButton = event.target.closest('[data-queue-remove]')
+    if (removeButton && this.list.contains(removeButton)) {
+      const index = Number(removeButton.dataset.queueIndex)
+      this.remove(index)
+      return
+    }
     const button = event.target.closest('[data-queue-move]')
     if (!button || !this.list.contains(button)) return
     const index = Number(button.dataset.queueIndex)
@@ -149,6 +167,25 @@ export class QueueList {
     if (this.announcement) {
       const { title } = this.getTrackLabel(track)
       this.announcement.textContent = `Moved ${title} to position ${toIndex + 1} of ${queue.length}.`
+    }
+    return true
+  }
+
+  remove (index) {
+    const queue = this.getQueue()
+    if (!Number.isInteger(index) || index < 0 || index >= queue.length) return false
+    const [track] = queue.splice(index, 1)
+    this.render()
+    window.dispatchEvent(new CustomEvent('resonate:queue-updated', {
+      detail: { count: queue.length, removedIndex: index }
+    }))
+    const nextButton = this.list.querySelector(
+      `[data-queue-index="${Math.min(index, queue.length - 1)}"] [data-queue-remove]`
+    )
+    nextButton?.focus()
+    if (this.announcement) {
+      const { title } = this.getTrackLabel(track)
+      this.announcement.textContent = `Removed ${title} from the queue. ${queue.length} tracks remain.`
     }
     return true
   }
