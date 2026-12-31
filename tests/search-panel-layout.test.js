@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
 
 const source = await readFile(new URL('../js/ui.js', import.meta.url), 'utf8')
+const initializationSource = await readFile(new URL('../js/initialization.js', import.meta.url), 'utf8')
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8')
 const themeCss = await readFile(new URL('../styles/theme.css', import.meta.url), 'utf8')
 const computeInsetsSource = source.match(/function computeOverlayInsets\([\s\S]*?\n}\n/)
@@ -86,6 +87,11 @@ assert.match(themeCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.main-
 assert.doesNotMatch(themeCss, /body\.search-active \.main-player-section\s*\{[^}]*display:\s*none/s)
 assert.match(source, /searchSection\.addEventListener\('focusin',\s*\(\) => activateSearchOverlay\(\)\)/)
 assert.match(source, /searchSection\.addEventListener\('pointerdown',\s*\(\) => activateSearchOverlay\(\)\)/)
+assert.match(
+  initializationSource,
+  /const clickedInsideSearch =[\s\S]*?searchSection\.contains\(target\)/,
+  'clicks retargeted to the search section while it becomes a mobile overlay must not close search'
+)
 assert.doesNotMatch(
   source,
   /input\.addEventListener\(['"]search['"]/,
