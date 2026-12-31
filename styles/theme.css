@@ -575,14 +575,14 @@ body.search-active .search-results-list {
     position: fixed;
     top: var(--vv-top, 0px);
     right: 0;
-    bottom: auto;
+    bottom: calc(var(--persistent-player-height, 160px) + var(--vv-bottom-inset, 0px) + 8px);
     left: 0;
     z-index: 120;
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: var(--vvh, 100dvh);
-    max-height: var(--vvh, 100dvh);
+    height: auto;
+    max-height: none;
     box-sizing: border-box;
     background-color: var(--theme-bg);
     opacity: 1;

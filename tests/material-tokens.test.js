@@ -51,7 +51,7 @@ assert.match(components, /#app :is\(button, \[role="button"\]\)\s*\{[^}]*min-wid
 assert.match(components, /\.search-input-wrapper:focus-within\s*\{[^}]*border-width: 2px;/)
 assert.match(components, /#app \.search-input:focus\s*\{[^}]*box-shadow: none;[^}]*outline: none !important;/)
 assert.match(components, /body\.search-active \.search-section/)
-assert.match(components, /\.expanded-player__controls button:not\(\.expanded-player__play\)[\s\S]*?min-width: var\(--md-touch-target-min\)/)
+assert.match(components, /\.main-player-section \.controls button:not\(\.play-btn\):not\(\.play-btn-favorite\)[\s\S]*?min-width: var\(--md-comp-icon-button-size\)/)
 assert.match(components, /\.progress-bar\[role="slider"\]::after[\s\S]*?inset: -21px 0;/)
 assert.match(components, /@media \(prefers-reduced-motion: reduce\)/)
 assert.match(html, /id="search-input"/)

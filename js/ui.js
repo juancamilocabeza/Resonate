@@ -1077,14 +1077,6 @@ let searchOverlayBackPending = false;
 function setSearchActiveState(isActive) {
   const active = Boolean(isActive);
   document.body.classList.toggle('search-active', active);
-  const player = elements.mainPlayerSection || document.querySelector('.main-player-section');
-  if (!player) return;
-  const focusedElement = document.activeElement;
-  if (active && focusedElement && player.contains(focusedElement)) {
-    focusedElement.blur();
-  }
-  player.setAttribute('aria-hidden', String(active));
-  player.inert = active;
 }
 
 function activateSearchOverlay() {

@@ -128,7 +128,7 @@
 
     if (typeof document.addEventListener === 'function') {
       document.addEventListener('click', event => {
-        const control = event.target.closest('#favorite-btn, #shuffle-favorites-btn, #repeat-mode-btn, .expanded-player__controls button');
+        const control = event.target.closest('#favorite-btn, #shuffle-favorites-btn, #repeat-mode-btn');
         if (control) pulseControl(control);
       });
     }
