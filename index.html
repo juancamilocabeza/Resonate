@@ -58,6 +58,7 @@
   <link rel="stylesheet" href="/styles/theme.css" />
   <link rel="stylesheet" href="/css/player-view.css" />
   <link rel="stylesheet" href="/src/styles/m3-components.css" />
+  <link rel="stylesheet" href="/css/desktop-workspace.css" />
 </head>
 <body>
   <div class="app" id="app" data-nosnippet>
@@ -140,6 +141,26 @@
     </div>
 
     <main class="content-layout" id="content-layout" tabindex="-1">
+      <nav class="desktop-rail" aria-label="Workspace">
+        <button class="desktop-rail__button" type="button" data-workspace-action="search"
+                aria-label="Focus search" title="Search (/)">
+          <span aria-hidden="true">⌕</span>
+        </button>
+        <button class="desktop-rail__button" type="button" data-workspace-action="resontes"
+                aria-label="Open My Resonates" title="My Resonates">
+          <span aria-hidden="true">♫</span>
+        </button>
+        <button class="desktop-rail__button" type="button" data-workspace-action="playlists"
+                aria-label="Open playlists" title="Playlists">
+          <span aria-hidden="true">▤</span>
+        </button>
+        <button class="desktop-rail__button" type="button" data-workspace-action="queue"
+                aria-label="Show play queue" aria-controls="desktop-queue-panel"
+                aria-expanded="false" title="Play queue">
+          <span aria-hidden="true">≡</span>
+          <span class="desktop-rail__count" id="desktop-queue-count" aria-hidden="true">0</span>
+        </button>
+      </nav>
       <div class="discovery-section">
         <div id="tracks-list-container" class="tracks-container tracklist"></div>
 
@@ -263,6 +284,20 @@
         </div>
         <div id="playlists-panel-body" class="playlists-panel-body" role="list" aria-label="Playlists list"></div>
       </div>
+      <aside class="desktop-queue-panel" id="desktop-queue-panel" aria-label="Play queue" hidden>
+        <div class="desktop-queue-panel__header">
+          <div>
+            <h2>Play queue</h2>
+            <p id="desktop-queue-summary" aria-live="polite">No upcoming tracks</p>
+          </div>
+          <button class="desktop-queue-panel__close" type="button" data-workspace-action="queue"
+                  aria-label="Close play queue" title="Close queue">×</button>
+        </div>
+        <ol class="desktop-queue-panel__list" id="desktop-queue-list" aria-label="Upcoming tracks"></ol>
+        <p class="desktop-queue-panel__hint">Drag to reorder · click a track to play</p>
+      </aside>
+      <p class="desktop-workspace-status visually-hidden" id="desktop-workspace-status"
+         role="status" aria-live="polite"></p>
       <!-- Hidden file input for Grayjay import -->
       <input type="file" id="playlist-import-input" accept=".json" hidden aria-hidden="true">
 
@@ -368,6 +403,14 @@
             </button>
             <button id="favorite-btn" class="additional-btn" aria-label="Add to resonates" title="Add to resonates"></button>
           </div>
+          <div class="desktop-dock-tools">
+            <label class="desktop-volume-control" for="desktop-volume">
+              <span>Volume</span>
+              <input id="desktop-volume" type="range" min="0" max="100" step="1" value="80"
+                     aria-label="Volume" title="Volume (↑/↓)">
+            </label>
+            <button id="desktop-pip-button" type="button" hidden>Pop out player</button>
+          </div>
         </article>
       </div>
 
@@ -401,6 +444,18 @@
               </svg>
             </span>
             <span class="sheet-item-label" id="card-ctx-play-label">Play</span>
+          </button>
+
+          <button id="card-ctx-queue" class="sheet-action-item" type="button"
+                  data-close-sheet-on-activate="true" hidden>
+            <span class="sheet-item-icon" aria-hidden="true">
+              <svg class="sheet-item-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                   focusable="false" aria-hidden="true">
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+            </span>
+            <span class="sheet-item-label">Add to play queue</span>
           </button>
 
           <button id="card-ctx-resonate" class="sheet-action-item" type="button"
@@ -768,6 +823,7 @@
       }
     })();
   </script>
+    <script type="module" src="/js/desktop-workspace.js"></script>
   </body>
 </html>
 <!--2026 Resonate Player - All rights reserved-->

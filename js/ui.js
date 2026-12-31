@@ -374,7 +374,7 @@ try {
 // Cleanup: remove legacy density preference (desktop is now always compact by default).
 try { localStorage.removeItem('resonate_ui_density'); } catch {}
 
-const DESKTOP_MEDIA_QUERY = '(min-width: 1024px) and (hover: hover) and (pointer: fine)';
+const DESKTOP_MEDIA_QUERY = '(min-width: 840px) and (hover: hover) and (pointer: fine)';
 
 function matchesMediaQuery(query) {
   try {
@@ -5327,6 +5327,9 @@ function openCardContextMenu(item, context, options = {}) {
     if (tracksLabelEl) tracksLabelEl.textContent = getCardContextTracksLabel(expandBtn);
   }
 
+  const queueBtn = document.getElementById('card-ctx-queue');
+  if (queueBtn) queueBtn.hidden = context !== 'search';
+
   const shareBtn = document.getElementById('card-ctx-share');
   if (shareBtn) {
     applyShareButtonState(shareBtn);
@@ -5378,6 +5381,18 @@ function initCardContextSheetHandlers() {
           }
         }
       } catch {}
+    });
+  }
+
+  const queueBtn = document.getElementById('card-ctx-queue');
+  if (queueBtn) {
+    queueBtn.addEventListener('click', () => {
+      const st = __cardContextState;
+      __cardContextState = null;
+      if (!st || st.context !== 'search') return;
+      window.dispatchEvent(new CustomEvent('resonate:queue-add-request', {
+        detail: { track: st.item, title: st.title, context: st.context }
+      }));
     });
   }
 
@@ -5492,6 +5507,7 @@ function buildContentCard(item, context = 'search', globalIndex = 0) {
 
   const card = document.createElement('article');
   card.className = 'content-card';
+  card.resonateTrackData = { item, context, globalIndex, identifier, title, creator };
   card.setAttribute('role', 'listitem');
   card.setAttribute('tabindex', '0');
   card.setAttribute('aria-label', `${title} by ${creator}`);
