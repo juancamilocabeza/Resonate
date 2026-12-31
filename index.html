@@ -598,62 +598,6 @@
       </div>
     </div>
     </main>
-    <section class="expanded-player" id="expanded-player-view" role="dialog" aria-modal="true"
-             aria-labelledby="expanded-player-title" aria-hidden="true" hidden>
-      <div class="expanded-player__panel">
-        <div class="expanded-player__topbar">
-          <button class="expanded-player__close" id="expanded-player-close" type="button" aria-label="Back to music">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <path d="m15 18-6-6 6-6"></path>
-            </svg>
-            <span>Browse</span>
-          </button>
-        </div>
-        <div class="expanded-player__main">
-          <img class="expanded-player__art" id="expanded-player-art" alt="Album cover" hidden>
-          <h2 class="expanded-player__title" id="expanded-player-title">Nothing playing</h2>
-          <p class="expanded-player__artist" id="expanded-player-artist">Choose a track to begin</p>
-          <canvas class="expanded-player__visualizer" id="player-visualizer" aria-hidden="true" hidden></canvas>
-          <div class="expanded-player__seek">
-            <time id="expanded-player-current-time">0:00</time>
-            <input id="expanded-player-progress" type="range" min="0" max="0" value="0" aria-label="Playback position" disabled>
-            <time id="expanded-player-total-time">0:00</time>
-          </div>
-          <div class="expanded-player__controls" aria-label="Playback controls">
-            <button id="expanded-player-shuffle" type="button" aria-label="Toggle shuffle" aria-pressed="false">
-              <svg class="expanded-player__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6"></path>
-              </svg>
-            </button>
-            <button id="expanded-player-previous" type="button" aria-label="Previous track">
-              <svg class="expanded-player__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-                <polygon points="19,20 9,12 19,4"></polygon>
-                <rect x="5" y="4" width="2.5" height="16" rx="1"></rect>
-              </svg>
-            </button>
-            <button class="expanded-player__play" id="expanded-player-play" type="button" aria-label="Start playback" aria-pressed="false">Play</button>
-            <button id="expanded-player-next" type="button" aria-label="Next track">
-              <svg class="expanded-player__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-                <polygon points="5,4 15,12 5,20"></polygon>
-                <rect x="16.5" y="4" width="2.5" height="16" rx="1"></rect>
-              </svg>
-            </button>
-            <button id="expanded-player-favorite" type="button" aria-label="Add to resonates" aria-pressed="false">
-              <svg class="expanded-player__icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false">
-                <use href="/icons/sprite.svg?v=2#resonate-icon"></use>
-              </svg>
-            </button>
-          </div>
-        </div>
-        <section class="player-queue" aria-labelledby="player-queue-heading">
-          <div class="expanded-player__topbar">
-            <h3 class="player-queue__heading" id="player-queue-heading" tabindex="-1">Up next</h3>
-          </div>
-          <ol class="player-queue__list" id="player-queue-list" aria-label="Upcoming tracks"></ol>
-          <p class="player-queue__announcement" id="player-queue-announcement" aria-live="polite" aria-atomic="true"></p>
-        </section>
-      </div>
-    </section>
   </div>
   <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
   <script>
@@ -742,7 +686,6 @@
   <script src="/js/cast-controls.js" defer></script>
   <script src="/js/player-bottom-sheet.js" defer></script>
   <script src="/js/analytics.js" defer></script>
-  <script type="module" src="/js/PlayerExperience.js"></script>
   <script>
     if (window.location.hostname !== 'localhost' && !window.location.hostname.startsWith('127.')) {
       window.dataLayer = window.dataLayer || [];
