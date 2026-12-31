@@ -3609,12 +3609,6 @@ async function setArtwork(track, identifier) {
   if (!track || !elements.art) return;
 
   const requestVersion = ++artworkRequestVersion;
-  const applyAmbientColors = (colors) => {
-    if (!colors) return;
-    document.documentElement.style.setProperty('--player-ambient-primary', colors.primary);
-    document.documentElement.style.setProperty('--player-ambient-secondary', colors.secondary);
-    dispatchPlayerUiEvent('resonate:ambient-colors', colors);
-  };
   // Clear existing artwork
   elements.art.innerHTML = '';
   const albumTitle = track.albumTitle || track.album || track.title || track.creator || 'album';
@@ -3637,21 +3631,9 @@ async function setArtwork(track, identifier) {
       elements.app.style.setProperty('--player-art-background', `url("${coverUrl}")`);
       elements.app.classList.add('has-art-background');
 
-      if (window.ColorExtractor && typeof window.ColorExtractor.extract === 'function') {
-        window.ColorExtractor.extract(coverUrl).then(colors => {
-          if (requestVersion !== artworkRequestVersion) return;
-          applyAmbientColors(colors);
-        }).catch(error => {
-          if (requestVersion === artworkRequestVersion) {
-            applyAmbientColors(window.ColorExtractor.getFallbackColors());
-          }
-          window.logger?.warn({ message: 'Could not extract album colors; using the ambient fallback', error }, 'UI');
-        });
-      }
     } else {
       elements.app.style.removeProperty('--player-art-background');
       elements.app.classList.remove('has-art-background');
-      applyAmbientColors(window.ColorExtractor?.getFallbackColors?.());
     }
   }
 

@@ -10,14 +10,11 @@ export class AudioVisualizer {
     this.data = null
     this.resizeObserver = null
     this.warned = false
-    this.barColor = '#83c8b2'
+    this.barColor = '#2bb6a3'
     this.handleVisibilityChange = this.handleVisibilityChange.bind(this)
     this.handlePlayback = this.handlePlayback.bind(this)
     this.handlePause = this.stop.bind(this)
     this.handleResize = this.resizeCanvas.bind(this)
-    this.handleAmbientColors = event => {
-      if (event.detail && event.detail.secondary) this.barColor = event.detail.secondary
-    }
   }
 
   attach () {
@@ -44,7 +41,6 @@ export class AudioVisualizer {
       this.canvas.hidden = false
       this.observeCanvasSize()
       document.addEventListener('visibilitychange', this.handleVisibilityChange)
-      window.addEventListener('resonate:ambient-colors', this.handleAmbientColors)
       this.audio.addEventListener('play', this.handlePlayback)
       this.audio.addEventListener('pause', this.handlePause)
       this.audio.addEventListener('ended', this.handlePause)
@@ -162,7 +158,6 @@ export class AudioVisualizer {
   destroy () {
     this.stop()
     document.removeEventListener('visibilitychange', this.handleVisibilityChange)
-    window.removeEventListener('resonate:ambient-colors', this.handleAmbientColors)
     window.removeEventListener('resize', this.handleResize)
     this.audio?.removeEventListener('play', this.handlePlayback)
     this.audio?.removeEventListener('pause', this.handlePause)

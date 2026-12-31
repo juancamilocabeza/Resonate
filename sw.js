@@ -25,10 +25,10 @@
 
 // sw.js - Enhanced Service Worker for audio, metadata, and cover image caching
 const CACHE_NAMES = {
-  APP: 'resonate-v17p14',
-  STATIC: 'static-v17p14',
-  METADATA: 'metadata-v17p14',
-  SEARCH: 'search-v17p14',
+  APP: 'resonate-v17p17',
+  STATIC: 'static-v17p17',
+  METADATA: 'metadata-v17p17',
+  SEARCH: 'search-v17p17',
   COVERS: 'covers-v1'
 };
 const VERSIONED_CACHE_PREFIXES = ['resonate-v', 'static-v', 'metadata-v', 'search-v'];
@@ -75,6 +75,7 @@ const STATIC_FILES = [
   '/css/player-editorial.css',
   '/css/player-motion.css',
   '/css/player-status-views.css',
+  '/css/player-view.css',
   '/styles/theme.css',
   '/styles/patch-look-and-feel.css',
   '/assets/fonts/bodoni-moda-latin.woff2',
@@ -90,6 +91,9 @@ const STATIC_FILES = [
   '/js/playback.js',
   '/js/PlayerStatusViews.js',
   '/js/PlayerMotion.js',
+  '/js/PlayerExperience.js',
+  '/js/AudioVisualizer.js',
+  '/js/QueueList.js',
   '/js/search.js',
   '/js/search-client.js',
   '/js/search-worker.js',
