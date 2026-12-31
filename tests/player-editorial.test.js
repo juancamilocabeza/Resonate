@@ -116,7 +116,7 @@ assert.ok(contrastRatio('#f0f2f5', '#1a1c23') >= 4.5, 'Main text should meet WCA
 assert.ok(contrastRatio('#121316', '#f8f9fa') >= 4.5, 'Day text should meet WCAG AA on the paper background');
 assert.ok(contrastRatio('#121316', '#ffffff') >= 4.5, 'Day text should meet WCAG AA on surfaces');
 assert.ok(contrastRatio('#5a606d', '#ffffff') >= 4.5, 'Day muted text should meet WCAG AA on surfaces');
-assert.ok(contrastRatio('#2bb6a3', '#121316') >= 3, 'Night focus accent should contrast against the paper background');
+assert.ok(contrastRatio('#62d8c6', '#121316') >= 3, 'Night focus accent should contrast against the paper background');
 assert.match(html, /href="\/styles\/patch-look-and-feel\.css"/);
 assert.doesNotMatch(
   html,
@@ -136,7 +136,7 @@ assert.match(patch, /transition:\s*all 150ms cubic-bezier\(0\.4, 0, 0\.2, 1\)/);
 assert.match(patch, /:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--color-accent-amber\)[^}]*outline-offset:\s*2px/s);
 assert.match(patch, /@media \(max-width:\s*767px\)/);
 assert.match(patch, /@media \(prefers-reduced-motion:\s*reduce\)/);
-assert.ok(contrastRatio('#7b3b00', '#f5f5f5') >= 3, 'Day focus accent should contrast against the light background');
+assert.ok(contrastRatio('#006b5f', '#f8f9fa') >= 3, 'Day focus accent should contrast against the light background');
 assert.match(serviceWorker, /'\/styles\/patch-look-and-feel\.css'/);
 assert.match(css, /\.current-track-info \.title\s*\{[^}]*font-family:\s*var\(--font-display[^}]*text-align:\s*center;[^}]*text-align-last:\s*center;/);
 assert.match(css, /\.current-track-info \.title \.title-text\s*\{[^}]*font-family:\s*var\(--font-display[^}]*text-align:\s*center;/);
@@ -151,6 +151,8 @@ assert.match(serviceWorker, /'\/assets\/fonts\/instrument-sans-latin\.woff2'/);
 assert.match(serviceWorker, /static-v17p17/);
 for (const playerAsset of [
   '/css/player-view.css',
+  '/src/styles/m3-tokens.css',
+  '/src/styles/m3-components.css',
   '/js/PlayerExperience.js',
   '/js/AudioVisualizer.js',
   '/js/QueueList.js'

@@ -76,6 +76,8 @@ const STATIC_FILES = [
   '/css/player-motion.css',
   '/css/player-status-views.css',
   '/css/player-view.css',
+  '/src/styles/m3-tokens.css',
+  '/src/styles/m3-components.css',
   '/styles/theme.css',
   '/styles/patch-look-and-feel.css',
   '/assets/fonts/bodoni-moda-latin.woff2',

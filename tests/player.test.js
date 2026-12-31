@@ -2017,6 +2017,29 @@ test('Theme cycling follows Day, Night, Eco during daytime and persists each use
   assert.equal(themeToggle.dataset.theme, 'eco');
 });
 
+test('Theme manager switches the app header tonal state with nested scroll position', async () => {
+  const root = createMockElement();
+  const header = createMockElement();
+  const document = Object.assign(createEventTarget(), {
+    readyState: 'loading',
+    documentElement: root,
+    getElementById: id => id === 'app-header' ? header : null,
+    querySelector: () => null
+  });
+  const { context } = await createSandbox({
+    document,
+    getComputedStyle: () => ({ getPropertyValue: () => '#121316' })
+  });
+
+  await evaluateScript(context, 'js/theme.js');
+  document.dispatchEvent({ type: 'DOMContentLoaded' });
+  document.dispatchEvent({ type: 'scroll', target: { scrollTop: 16 } });
+  assert.equal(header.classList.contains('is-scrolled'), true);
+
+  document.dispatchEvent({ type: 'scroll', target: { scrollTop: 0 } });
+  assert.equal(header.classList.contains('is-scrolled'), false);
+});
+
 test('Theme manager stays usable without a toggle and cycles from the active theme', async () => {
   const root = createMockElement();
   const document = Object.assign(createEventTarget(), {
