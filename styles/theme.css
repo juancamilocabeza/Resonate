@@ -54,7 +54,6 @@ html:root[data-theme="night"] {
 
   --theme-bg: #121316;
   --theme-surface: #1a1c23;
-  --theme-player-bg: #1a1c23;
   --theme-player-border: rgba(255, 255, 255, 0.1);
   --theme-text-primary: #f0f2f5;
   --theme-text-secondary: #9aa0ac;
@@ -73,7 +72,6 @@ html:root[data-theme="night"] {
   --theme-btn-active-icon: #121316;
   --theme-seekbar-track: rgba(255, 255, 255, 0.28);
   --theme-seekbar-thumb: #2bb6a3;
-  --theme-shadow-player: 0 20px 40px rgba(0, 0, 0, 0.3);
 
   --color-bg-paper: var(--theme-bg);
   --color-surface: var(--theme-surface);
@@ -115,7 +113,6 @@ html:root[data-theme="day"] {
 
   --theme-bg: #f8f9fa;
   --theme-surface: #ffffff;
-  --theme-player-bg: #ffffff;
   --theme-player-border: rgba(0, 0, 0, 0.08);
   --theme-text-primary: #121316;
   --theme-text-secondary: #5a606d;
@@ -134,7 +131,6 @@ html:root[data-theme="day"] {
   --theme-btn-active-icon: #ffffff;
   --theme-seekbar-track: rgba(18, 19, 22, 0.18);
   --theme-seekbar-thumb: #0d8a76;
-  --theme-shadow-player: 0 16px 36px rgba(18, 19, 22, 0.12);
 
   --color-bg-paper: var(--theme-bg);
   --color-surface: var(--theme-surface);
@@ -176,7 +172,6 @@ html:root[data-theme="eco"] {
 
   --theme-bg: #000000;
   --theme-surface: #0a0a0a;
-  --theme-player-bg: #0a0a0a;
   --theme-player-border: #00ff88;
   --theme-text-primary: #ffffff;
   --theme-text-secondary: #00ff88;
@@ -195,7 +190,6 @@ html:root[data-theme="eco"] {
   --theme-btn-active-icon: #000000;
   --theme-seekbar-track: #00ff8840;
   --theme-seekbar-thumb: #00ff88;
-  --theme-shadow-player: 0 0 0 1px rgba(0, 255, 136, 0.18);
 
   --color-bg-paper: var(--theme-bg);
   --color-surface: var(--theme-surface);
@@ -291,141 +285,6 @@ body {
   color: var(--theme-btn-active-icon);
 }
 
-.main-player-section {
-  background: var(--theme-player-bg);
-  border: 1px solid var(--theme-player-border);
-  box-shadow: var(--theme-shadow-player);
-  color: var(--theme-text-primary);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  transition:
-    background-color 300ms ease,
-    color 300ms ease,
-    border-color 300ms ease,
-    transform 220ms cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 180ms ease !important;
-  will-change: transform, opacity;
-}
-
-.app.has-art-background .main-player-section {
-  background-color: var(--theme-player-bg);
-}
-
-body.search-active .main-player-section {
-  transform: translateY(calc(100% + 24px));
-  opacity: 0;
-  pointer-events: none;
-}
-
-.main-player-section .current-track-info .title,
-.main-player-section .current-track-info .title .title-text {
-  color: var(--theme-text-primary);
-}
-
-.main-player-section .current-track-info .creator,
-.main-player-section .current-time,
-.main-player-section .total-time {
-  color: var(--theme-text-secondary);
-}
-
-.main-player-section .progress-bar {
-  background:
-    linear-gradient(
-      to bottom,
-      transparent calc(50% - 3px),
-      var(--theme-seekbar-track) calc(50% - 3px),
-      var(--theme-seekbar-track) calc(50% + 3px),
-      transparent calc(50% + 3px)
-    );
-  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease !important;
-}
-
-.main-player-section .progress {
-  background: var(--theme-accent);
-  box-shadow: none;
-  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
-}
-
-.main-player-section .progress-thumb::after {
-  background: var(--theme-seekbar-thumb);
-  border: 2px solid var(--theme-player-bg);
-  box-shadow: none;
-}
-
-.main-player-section .progress-tooltip {
-  background: var(--theme-player-bg);
-  border-color: var(--theme-player-border);
-  color: var(--theme-text-primary);
-}
-
-.main-player-section .progress-tooltip::after {
-  background: var(--theme-player-bg);
-  border-color: var(--theme-player-border);
-}
-
-.main-player-section .controls > button:not(.play-btn) {
-  background: var(--theme-btn-sec-bg);
-  border: 1px solid var(--theme-btn-sec-border);
-  color: var(--theme-btn-sec-icon);
-  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease !important;
-}
-
-.main-player-section .controls > button.active,
-.main-player-section .controls > button[aria-pressed="true"] {
-  background: var(--theme-btn-active-bg);
-  border-color: var(--theme-btn-active-bg);
-  color: var(--theme-btn-active-icon);
-}
-
-.main-player-section .controls .play-btn,
-.main-player-section .controls .play-btn-favorite {
-  background: var(--theme-play-bg);
-  border: 0;
-  color: var(--theme-play-icon);
-  box-shadow: 0 4px 12px var(--theme-play-shadow);
-  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease !important;
-}
-
-.main-player-section .controls .play-btn:hover:not(:disabled),
-.main-player-section .controls .play-btn-favorite:hover:not(:disabled) {
-  background: var(--theme-play-bg);
-  box-shadow: 0 4px 12px var(--theme-play-shadow);
-}
-
-.expanded-player__panel {
-  background: var(--theme-player-bg);
-  border-color: var(--theme-player-border);
-  color: var(--theme-text-primary);
-  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease, transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.expanded-player__title,
-.expanded-player__seek time {
-  color: var(--theme-text-primary);
-}
-
-.expanded-player__artist,
-.expanded-player__seek {
-  color: var(--theme-text-secondary);
-}
-
-.expanded-player__seek input {
-  accent-color: var(--theme-accent);
-}
-
-.expanded-player__controls button:not(.expanded-player__play) {
-  background: var(--theme-btn-sec-bg);
-  border-color: var(--theme-btn-sec-border);
-  color: var(--theme-btn-sec-icon);
-  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease !important;
-}
-
-.expanded-player__controls .expanded-player__play {
-  background: var(--theme-play-bg);
-  border-color: var(--theme-play-bg);
-  color: var(--theme-play-icon);
-}
-
 button {
   transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease !important;
 }
@@ -448,10 +307,6 @@ button {
   body,
   html,
   .search-input,
-  .main-player-section,
-  .main-player-section .progress-bar,
-  .main-player-section .controls > button,
-  .expanded-player__controls button,
   button {
     transition: none !important;
   }
@@ -607,12 +462,6 @@ button {
   }
 }
 
-body.search-active .main-player-section {
-  transform: translateY(calc(100% + 24px));
-  opacity: 0;
-  pointer-events: none;
-}
-
 body.search-active .search-results.active {
   padding-bottom: 0;
 }
@@ -764,7 +613,4 @@ body.search-active .search-results-list {
     transition: none;
   }
 
-  .main-player-section {
-    transition: none !important;
-  }
 }

@@ -2066,17 +2066,15 @@ test('Legacy energy-saver preference migrates to the eco theme', async () => {
   assert.equal(storage.get('resonate-theme'), 'eco');
 });
 
-test('Theme CSS defines the dynamic palettes and theme-aware player and search surfaces', async () => {
+test('Theme CSS defines dynamic app palettes and theme-aware search surfaces', async () => {
   const css = await readFile(new URL('styles/theme.css', projectRoot), 'utf8');
   const html = await readFile(new URL('index.html', projectRoot), 'utf8');
   assert.match(css, /:root,\s*\[data-theme="night"\]/);
   assert.match(css, /\[data-theme="day"\]/);
   assert.match(css, /\[data-theme="eco"\]/);
   assert.match(css, /--theme-input-bg:\s*#edf0f4/);
-  assert.match(css, /--theme-player-bg:\s*#0a0a0a/);
   assert.match(css, /\.search-input\s*\{[^}]*background-color:\s*var\(--theme-input-bg\)/s);
-  assert.match(css, /\.main-player-section\s*\{[^}]*background:\s*var\(--theme-player-bg\)/s);
-  assert.match(css, /\.main-player-section \.progress\s*\{[^}]*background:\s*var\(--theme-accent\)/s);
+  assert.doesNotMatch(css, /\.main-player-section|\.expanded-player/);
   assert.match(html, /background-color:\s*var\(--theme-bg/);
   assert.match(html, /color:\s*var\(--theme-text-primary/);
 });

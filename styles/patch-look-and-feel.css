@@ -215,3 +215,21 @@ a[role="button"]:hover,
     transform: none;
   }
 }
+
+.search-results {
+  view-transition-name: search-results-panel;
+}
+
+#resontes-list {
+  view-transition-name: library-panel;
+}
+
+#tracks-list-container.tracks-inline {
+  view-transition-name: album-detail-panel;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: ease-out;
+}

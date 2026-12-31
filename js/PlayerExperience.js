@@ -1,4 +1,3 @@
-import './ColorExtractor.js'
 import { AudioVisualizer } from './AudioVisualizer.js'
 import { QueueList } from './QueueList.js'
 
@@ -10,7 +9,6 @@ function formatTime (value) {
 function initialize () {
   const view = document.getElementById('expanded-player-view')
   const panel = view?.querySelector('.expanded-player__panel')
-  const openButton = document.getElementById('player-expand-btn')
   const closeButton = document.getElementById('expanded-player-close')
   const art = document.getElementById('expanded-player-art')
   const title = document.getElementById('expanded-player-title')
@@ -29,7 +27,7 @@ function initialize () {
     document.getElementById('player-visualizer'),
     () => !view?.hidden
   )
-  if (!view || !panel || !openButton || !audio) return
+  if (!view || !panel || !audio) return
 
   let returnFocus = null
   let dragStartY = null
@@ -72,8 +70,8 @@ function initialize () {
     if (mainFavorite && expandedFavorite) {
       const label = mainFavorite.getAttribute('aria-label') || 'Add to resonates'
       expandedFavorite.setAttribute('aria-label', label)
-      expandedFavorite.textContent = label.startsWith('Remove') ? 'Saved' : 'Favorite'
       expandedFavorite.setAttribute('aria-pressed', String(label.startsWith('Remove')))
+      expandedFavorite.title = label
     }
     if (range) range.disabled = !Number.isFinite(audio.duration) || audio.duration <= 0
     syncProgress()
@@ -103,7 +101,7 @@ function initialize () {
   }
 
   const open = () => {
-    if (!view.hidden) return
+    if (!view.hidden && closeTimer === null) return
     if (closeTimer !== null) {
       window.clearTimeout(closeTimer)
       closeTimer = null
@@ -168,7 +166,6 @@ function initialize () {
     dragging = false
   }
 
-  openButton.addEventListener('click', open)
   closeButton?.addEventListener('click', close)
   view.addEventListener('click', event => {
     if (event.target === view) close()
@@ -215,10 +212,6 @@ function initialize () {
     document.getElementById('favorite-btn')?.click()
     syncControls()
   })
-  document.getElementById('expanded-player-open-queue')?.addEventListener('click', () => {
-    document.getElementById('player-queue-heading')?.focus()
-  })
-
   range?.addEventListener('input', syncProgress)
   range?.addEventListener('change', () => {
     if (Number.isFinite(audio.duration)) {
@@ -228,6 +221,7 @@ function initialize () {
   })
 
   audio.addEventListener('play', () => {
+    open()
     syncControls()
   })
   ;['pause', 'ended', 'timeupdate', 'durationchange', 'loadedmetadata'].forEach(eventName => {
@@ -238,15 +232,6 @@ function initialize () {
   document.getElementById('player-queue-heading')?.addEventListener('focus', () => queueList.render())
   syncTrack()
 }
-
-function applyAmbientColors (event) {
-  const colors = event.detail
-  if (!colors || !colors.primary || !colors.secondary) return
-  document.documentElement.style.setProperty('--player-ambient-primary', colors.primary)
-  document.documentElement.style.setProperty('--player-ambient-secondary', colors.secondary)
-}
-
-window.addEventListener('resonate:ambient-colors', applyAmbientColors)
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initialize, { once: true })
