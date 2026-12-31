@@ -7,6 +7,8 @@ const initializationSource = await readFile(new URL('../js/initialization.js', i
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8')
 const themeCss = await readFile(new URL('../styles/theme.css', import.meta.url), 'utf8')
 const playerViewCss = await readFile(new URL('../css/player-view.css', import.meta.url), 'utf8')
+const desktopCss = await readFile(new URL('../css/desktop-workspace.css', import.meta.url), 'utf8')
+const desktopSource = await readFile(new URL('../js/desktop-workspace.js', import.meta.url), 'utf8')
 const computeInsetsSource = source.match(/function computeOverlayInsets\([\s\S]*?\n}\n/)
 const applyInsetsSource = source.match(/function applyOverlayInsetVars\([\s\S]*?\n}\n/)
 const setSearchInsetsSource = source.match(/function setSearchPanelInsets\([\s\S]*?\n}\n/)
@@ -77,6 +79,7 @@ assert.equal(withFooter.bottomPx, 70)
 
 assert.match(html, /viewport-fit=cover, interactive-widget=resizes-content/)
 assert.match(html, /id="search-input"[\s\S]*?role="combobox"[\s\S]*?aria-controls="search-suggestions-listbox"/)
+assert.equal((html.match(/id="search-input"/g) || []).length, 1, 'desktop workspace must preserve the existing search input node')
 assert.match(html, /<div class="search-input-wrapper">[\s\S]*?id="search-input"[\s\S]*?<button id="search-clear" class="search-clear-btn"/)
 assert.match(html, /<div class="search-input-wrapper">[\s\S]*?id="resontes-filter"[\s\S]*?<button id="resontes-clear" class="search-clear-btn"/)
 assert.match(html, /id="search-suggestions-listbox"[^>]*role="listbox"/)
@@ -144,6 +147,20 @@ assert.ok(!activeClasses.has('search-active'))
 assert.equal(player.attributes['aria-hidden'], undefined)
 assert.equal(player.inert, false)
 assert.doesNotMatch(setSearchActiveSource[0], /audio|playTrack|loadTrack|currentTime|pushState/)
+assert.match(html, /id="desktop-queue-panel"[^>]*hidden/)
+assert.match(html, /id="card-ctx-queue"[^>]*hidden/)
+assert.match(html, /<nav class="desktop-rail"/)
+assert.match(desktopCss, /@media \(min-width: 840px\)/)
+assert.match(desktopCss, /@media \(min-width: 840px\) and \(pointer: fine\)/)
+assert.match(desktopCss, /\.search-results-list \.content-card \.card-media\s*\{\s*display:\s*contents/)
+assert.match(desktopCss, /body\.queue-panel-open \.content-layout\s*\{[^}]*grid-template-columns/)
+assert.match(desktopCss, /:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--theme-accent\)/)
+assert.match(desktopSource, /addEventListener\('contextmenu'/)
+assert.match(desktopSource, /addEventListener\('pointerdown'/)
+assert.match(desktopSource, /window\.documentPictureInPicture/)
+assert.match(source, /resonate:queue-add-request/)
+assert.match(desktopSource, /target\?\.isContentEditable/)
+assert.doesNotMatch(desktopSource, /\.innerHTML\s*=/, 'desktop interactions must not reconstruct search markup')
 
 const shortcutListeners = {}
 const shortcutDocument = { activeElement: null }
@@ -204,7 +221,11 @@ function readThemeTokens(themeName) {
     assert.ok(match, `Expected ${name} in ${themeName} theme`)
     return match[1]
   }
-  return { surface: token('--theme-surface'), text: token('--theme-text-primary') }
+  return {
+    surface: token('--theme-surface'),
+    text: token('--theme-text-primary'),
+    outline: token('--md-sys-color-outline-variant')
+  }
 }
 
 function luminance(hexColor) {
@@ -220,10 +241,13 @@ function luminance(hexColor) {
 }
 
 for (const themeName of ['night', 'day', 'eco']) {
-  const { surface, text } = readThemeTokens(themeName)
+  const { surface, text, outline } = readThemeTokens(themeName)
   const values = [luminance(surface), luminance(text)].sort((a, b) => b - a)
   const contrastRatio = (values[0] + 0.05) / (values[1] + 0.05)
   assert.ok(contrastRatio >= 4.5, `${themeName} search text contrast is ${contrastRatio.toFixed(2)}:1`)
+  const outlineValues = [luminance(surface), luminance(outline)].sort((a, b) => b - a)
+  const outlineContrast = (outlineValues[0] + 0.05) / (outlineValues[1] + 0.05)
+  assert.ok(outlineContrast >= 3, `${themeName} desktop borders contrast is ${outlineContrast.toFixed(2)}:1`)
 }
 
 console.log('Search panel layout tests passed')
