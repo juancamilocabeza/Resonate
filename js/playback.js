@@ -4760,9 +4760,11 @@ function updateShuffleButton() {
 
   if (state.shuffleFavorites) {
     window.elements.shuffleFavoritesBtn.classList.add('active');
+    window.elements.shuffleFavoritesBtn.setAttribute('aria-pressed', 'true');
     window.elements.shuffleFavoritesBtn.setAttribute('aria-label', `Disable shuffle playback of ${noun}`);
   } else {
     window.elements.shuffleFavoritesBtn.classList.remove('active');
+    window.elements.shuffleFavoritesBtn.setAttribute('aria-pressed', 'false');
     window.elements.shuffleFavoritesBtn.setAttribute('aria-label', canShuffle ? `Enable shuffle playback of ${noun}` : `Shuffle unavailable for ${noun}`);
   }
 }
