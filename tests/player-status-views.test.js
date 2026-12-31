@@ -5,6 +5,7 @@ import vm from 'node:vm'
 const source = await readFile(new URL('../js/PlayerStatusViews.js', import.meta.url), 'utf8')
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8')
 const styles = await readFile(new URL('../css/player-status-views.css', import.meta.url), 'utf8')
+const themeStyles = await readFile(new URL('../styles/theme.css', import.meta.url), 'utf8')
 
 assert.match(html, /id="queue-empty-view" role="status" aria-live="polite"/)
 assert.match(html, /id="playback-error-view" role="alert" aria-live="assertive"/)
@@ -16,6 +17,10 @@ const emptyViewMarkup = html.match(/<section class="player-status-view player-st
 assert.ok(emptyViewMarkup)
 assert.doesNotMatch(emptyViewMarkup, /player-status-view__illustration|player-status-view__message/)
 assert.match(styles, /\.player-status-view--empty\s*\{[^}]*border:\s*0;[^}]*background:\s*transparent;/s)
+assert.match(
+  themeStyles,
+  /body:not\(\.favorites-embedded-open\):not\(\.resontes-open\)\s+\.app\s+\.main-player-section\s*\{\s*display:\s*flex\s*!important;\s*\}/s
+)
 
 function createHarness (online = true) {
   const elements = new Map()

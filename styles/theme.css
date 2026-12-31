@@ -307,6 +307,10 @@ body {
   will-change: transform, opacity;
 }
 
+body:not(.favorites-embedded-open):not(.resontes-open) .app .main-player-section {
+  display: flex !important;
+}
+
 .app.has-art-background .main-player-section {
   background-color: var(--theme-player-bg);
 }
