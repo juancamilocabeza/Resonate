@@ -230,7 +230,7 @@ function initialize () {
   window.addEventListener('resonate:track-changed', syncTrack)
   window.addEventListener('resonate:queue-updated', () => queueList.render())
   document.getElementById('player-queue-heading')?.addEventListener('focus', () => queueList.render())
-  syncTrack()
+  open()
 }
 
 if (document.readyState === 'loading') {
