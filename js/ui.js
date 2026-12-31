@@ -1578,6 +1578,7 @@ function ensureSearchInputControllerBound() {
       cancelSearchForQueryChange('');
 
       input.value = '';
+      isCleaning = false;
       updateSearchClearButton();
 
       showHistoryPanel();
@@ -1712,6 +1713,7 @@ function ensureSearchInputControllerBound() {
     if (currentQuery === '') {
       isCleaning = true;
       showHistoryPanel();
+      isCleaning = false;
       return;
     }
 
@@ -1736,8 +1738,15 @@ function ensureSearchInputControllerBound() {
       const currentQuery = (input.value || '').trim();
       updateSearchClearButton();
       if (currentQuery === '') {
+        isCleaning = true;
         showHistoryPanel();
+        isCleaning = false;
+        return;
       }
+      isCleaning = false;
+      cancelSearchForQueryChange(currentQuery);
+      hideFavoritesList();
+      scheduleSearchWithDebounce(currentQuery, input);
     }, 50);
   });
 

@@ -86,6 +86,21 @@ assert.match(themeCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.main-
 assert.doesNotMatch(themeCss, /body\.search-active \.main-player-section\s*\{[^}]*display:\s*none/s)
 assert.match(source, /searchSection\.addEventListener\('focusin',\s*\(\) => activateSearchOverlay\(\)\)/)
 assert.match(source, /searchSection\.addEventListener\('pointerdown',\s*\(\) => activateSearchOverlay\(\)\)/)
+assert.match(
+  source,
+  /input\.value = '';\s*isCleaning = false;\s*updateSearchClearButton\(\);[\s\S]*?showHistoryPanel/,
+  'clearing the search field must release its internal cleanup guard'
+)
+assert.match(
+  source,
+  /if \(currentQuery === ''\) \{\s*isCleaning = true;\s*showHistoryPanel\(\);\s*isCleaning = false;\s*return;/,
+  'empty search input state must not leave the controller cleaning'
+)
+assert.match(
+  source,
+  /input\.addEventListener\('paste',[\s\S]*?cancelSearchForQueryChange\(currentQuery\);[\s\S]*?scheduleSearchWithDebounce\(currentQuery, input\)/,
+  'pasted search text must cancel stale work and schedule the latest query'
+)
 assert.doesNotMatch(
   source,
   /input\.addEventListener\(['"]search['"]/,
