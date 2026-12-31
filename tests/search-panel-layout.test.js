@@ -75,6 +75,8 @@ assert.equal(withFooter.bottomPx, 70)
 
 assert.match(html, /viewport-fit=cover, interactive-widget=resizes-content/)
 assert.match(html, /id="search-input"[\s\S]*?role="combobox"[\s\S]*?aria-controls="search-suggestions-listbox"/)
+assert.match(html, /<div class="search-input-wrapper">[\s\S]*?id="search-input"[\s\S]*?<button id="search-clear" class="search-clear-btn"/)
+assert.match(html, /<div class="search-input-wrapper">[\s\S]*?id="resontes-filter"[\s\S]*?<button id="resontes-clear" class="search-clear-btn"/)
 assert.match(html, /id="search-suggestions-listbox"[^>]*role="listbox"/)
 assert.match(themeCss, /\.search-results\.active\s*\{[^}]*background-color:\s*var\(--theme-surface\)/)
 assert.match(themeCss, /body\.search-active \.search-results-list\s*\{[^}]*overflow-y:\s*auto/)

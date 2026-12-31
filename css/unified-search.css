@@ -95,7 +95,7 @@
   -webkit-appearance: none;
   appearance: none;
   font-size: 16px;
-  padding: 0 12px 0 calc(12px + 18px + 8px); /* left: padding + icon + gap */
+  padding: 0 44px 0 calc(12px + 18px + 8px); /* left: padding + icon + gap; right: clear button */
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
   width: 100%;
   min-width: 0;
@@ -123,14 +123,18 @@
 
 /* ===== UNIFIED SEARCH CLEAR BUTTON ===== */
 .search-clear-btn {
-  flex: 0 0 auto;
-  width: var(--search-height-mobile);
-  height: var(--search-height-mobile);
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 44px;
+  height: 44px;
   min-width: 44px;
   min-height: 44px;
-  border-radius: 10px;
+  border-radius: 8px;
   border: none;
-  background: var(--btn);
+  background: transparent;
   color: var(--muted);
   display: inline-flex;
   align-items: center;
@@ -155,7 +159,7 @@
 .search-clear-btn:active {
   background: var(--card);
   color: var(--fg);
-  transform: scale(0.95);
+  transform: translateY(-50%) scale(0.95);
 }
 
 .search-clear-btn:hover {
@@ -186,8 +190,8 @@
   }
   
   .search-clear-btn {
-    width: var(--search-height-tablet);
-    height: var(--search-height-tablet);
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -211,8 +215,8 @@
   }
   
   .search-clear-btn {
-    width: var(--search-height-desktop);
-    height: var(--search-height-desktop);
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -245,10 +249,10 @@
   }
 
   .resontes-filter-bar .search-clear-btn {
-    width: var(--search-height-tablet);
-    height: var(--search-height-tablet);
-    min-width: var(--search-height-tablet);
-    min-height: var(--search-height-tablet);
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 
@@ -259,17 +263,17 @@
   }
 
   .resontes-filter-bar .search-clear-btn {
-    width: var(--search-height-desktop);
-    height: var(--search-height-desktop);
-    min-width: var(--search-height-desktop);
-    min-height: var(--search-height-desktop);
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 
 .resontes-filter-bar .search-clear-btn {
-  width: var(--search-height-mobile);
-  height: var(--search-height-mobile);
-  min-width: var(--search-height-mobile);
-  min-height: var(--search-height-mobile);
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: 8px;
 }

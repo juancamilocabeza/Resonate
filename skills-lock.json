@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "frontend-developer": {
+      "commit": "d6dfedefb4b137ed2b06ac17dda7c22e66182ab7",
+      "computedHash": "437f620a377525520e2fcbc2a40f561e6583cbc2078b31d69988e2f4e18161a6",
+      "skillPath": "skills/frontend-developer/SKILL.md",
+      "source": "rmyndharis/antigravity-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
