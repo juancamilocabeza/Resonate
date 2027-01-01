@@ -59,7 +59,7 @@
 .search-input-wrapper {
   box-sizing: border-box;
   min-height: var(--md-comp-search-container-height);
-  padding-inline: var(--md-sys-spacing-4);
+  padding-inline: 0;
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--md-comp-search-container-shape);
   background-color: var(--md-comp-search-container-color);
